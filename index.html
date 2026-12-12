@@ -189,7 +189,7 @@ textarea.in,select.in{width:100%;border:1.5px solid var(--line);border-radius:14
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('mes.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mes.'+k,JSON.stringify(v))}catch(e){}}};
-const VER='v4.3';
+const VER='v4.4';
 let D,C;
 try{[D,C]=await Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>r.json()),fetch('catalog.json',{cache:'no-cache'}).then(r=>r.json())])}
 catch(e){document.body.insertAdjacentHTML('beforeend','<div class="wrap"><div class="alert">Could not load data.json / catalog.json. Upload both files to GitHub.</div></div>');return}
@@ -407,8 +407,13 @@ $('#nList').onclick=async e=>{const b=e.target.closest('[data-del]');if(b&&confi
 /* ---------- DGFT check (copies the code, opens DGFT's export-policy search) ---------- */
 const DGFT='https://www.dgft.gov.in/CP/?opt=itchs-import-export';
 function dgftCard(h){const ls=C.items[h][3].slice().sort((a,b)=>b[3]-a[3]);
- return `<div class="card" id="dgftCard"><h2>🔍 Check on DGFT before you finalise</h2><div class="note" style="margin:0 0 8px">Tap a code: it is copied and DGFT opens. There, under <b>ITC(HS) based Export Policy</b> tap <b>View</b>, paste the code, and read <b>Policy</b> and <b>Policy condition</b>.</div>${ls.map(l=>`<div class="row"><div class="l"><b>${esc(l[0])}</b><small>${esc(l[1])}</small></div><a class="badge info" href="${DGFT}" target="_blank" rel="noopener" data-copy="${esc(l[0])}" style="text-decoration:none;white-space:nowrap">Check ›</a></div>`).join('')}<p class="note" id="copyMsg"></p></div>`}
-document.addEventListener('click',e=>{const a=e.target.closest('[data-copy]');if(a){const c=a.dataset.copy;try{navigator.clipboard.writeText(c)}catch(err){}const m=$('#copyMsg');if(m)m.textContent=`Copied ${c}. Paste it in DGFT's search.`;return}
+ return `<div class="card" id="dgftCard"><h2>🔍 Check on DGFT before you finalise</h2>
+ <div class="note" style="margin:0 0 8px"><b>1.</b> Tap <b>Copy</b> next to a code. <b>2.</b> Tap <b>Open DGFT</b>. <b>3.</b> On DGFT, scroll to <b>ITC(HS) based Export Policy</b> and tap <b>View</b>. <b>4.</b> Paste or type the code in the search box and read <b>Policy</b> and <b>Policy condition</b>.</div>
+ <a class="btn line" href="${DGFT}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin:0 0 8px">🌐 Open DGFT export policy</a>
+ ${ls.map(l=>`<div class="row"><div class="l"><b style="font-size:19px;letter-spacing:.5px">${esc(l[0])}</b><small>${esc(l[1])}</small></div><button class="badge info" data-copy="${esc(l[0])}" style="border:0;white-space:nowrap;font-size:14px;padding:8px 14px">📋 Copy</button></div>`).join('')}<p class="note" id="copyMsg"></p></div>`}
+function copyText(c){try{if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(c).then(()=>true,()=>fb())}catch(e){}return Promise.resolve(fb());
+ function fb(){try{const ta=document.createElement('textarea');ta.value=c;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,99);const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}}}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-copy]');if(a){const c=a.dataset.copy;copyText(c).then(ok=>{const m=$('#copyMsg');if(m)m.innerHTML=ok?`✅ Copied <b>${esc(c)}</b>. Now tap <b>Open DGFT</b> and paste it.`:`Could not copy. Type <b>${esc(c)}</b> on DGFT.`;a.textContent=ok?'✅ Copied':'📋 Copy'});return}
  if(e.target.closest('[data-dg]')){dt='Residue & rules';drawD();setTimeout(()=>{const c=$('#dgftCard');if(c)c.scrollIntoView({behavior:'smooth'})},50)}});
 
 /* ---------- 3-year country data ---------- */
