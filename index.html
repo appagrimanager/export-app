@@ -189,8 +189,8 @@ textarea.in,select.in{width:100%;border:1.5px solid var(--line);border-radius:14
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('mes.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mes.'+k,JSON.stringify(v))}catch(e){}}};
-const VER='v4.4';
-let D,C;
+const VER='v4.6';
+let D,C,DG=null;try{DG=await fetch('dgft.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null)}catch(e){}
 try{[D,C]=await Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>r.json()),fetch('catalog.json',{cache:'no-cache'}).then(r=>r.json())])}
 catch(e){document.body.insertAdjacentHTML('beforeend','<div class="wrap"><div class="alert">Could not load data.json / catalog.json. Upload both files to GitHub.</div></div>');return}
 
@@ -250,8 +250,20 @@ const POL=[
  [['0201','0202'],'check','Meat of cows (beef) cannot be exported; buffalo meat is allowed from APEDA-registered plants. Check the 8-digit line.','https://www.dgft.gov.in/CP/?opt=itchs-import-export'],
  [['01'],'check','Live animals need special permits and health certificates.','https://www.dgft.gov.in/CP/?opt=itchs-import-export'],
  [['1209'],'check','Some seeds for sowing need an export authorisation.','https://www.dgft.gov.in/CP/?opt=itchs-import-export']];
-function polOf(h){for(const [pre,st,txt,src] of POL)if(pre.some(p=>h.startsWith(p)))return {st,txt,src};return {st:'free',txt:'Normally "Free" to export (no licence). Confirm the 8-digit line on the DGFT ITC-HS export schedule.',src:'https://www.dgft.gov.in/CP/?opt=itchs-import-export'}}
-const POLB={free:'<span class="badge ok">Free ✓</span>',check:'<span class="badge warn">Free, check</span>',volatile:'<span class="badge bad">Rules change</span>',restricted:'<span class="badge bad">Restricted</span>',prohibited:'<span class="badge bad">Prohibited</span>'};
+const DGS='https://www.dgft.gov.in/CP/?opt=itchs-import-export';
+function dgLines(h){if(!DG)return null;const ls=C.items[h][3].map(l=>[l[0],l[1],DG.codes[l[0]]]).filter(x=>x[2]);return ls.length?ls:null}
+function advOf(h){for(const [pre,st,txt,src] of POL)if(pre.some(p=>h.startsWith(p)))return {st,txt,src};return null}
+function polOf(h){const ls=dgLines(h),adv=advOf(h);
+ if(ls){const S=new Set(ls.map(x=>x[2][0])),cond=ls.some(x=>x[2][1]);let st;
+  if(S.size===1&&S.has('Free'))st=cond?'cond':'free';else if(S.size===1&&S.has('Prohibited'))st='prohibited';else if(S.size===1&&S.has('Restricted'))st='restricted';else st='mixed';
+  const n={free:'Free',cond:'Free',prohibited:'Prohibited',restricted:'Restricted',mixed:'Mixed'}[st];
+  let txt=st==='free'?`DGFT: all ${ls.length} lines "Free", no special condition.`:st==='cond'?`DGFT: "Free", but with conditions (see each line below).`:st==='mixed'?`DGFT: some lines are ${[...S].filter(x=>x!=='Free').join(' / ')}; check your exact 8-digit line below.`:`DGFT: "${n}".`;
+  let vst=st;if(adv&&(adv.st==='volatile')&&(st==='free'||st==='cond'))vst='volatile';
+  return {st:vst,off:st,txt,src:DGS,adv,official:true}}
+ if(adv)return {...adv,adv:null,official:false};
+ return {st:'free',txt:'Not in the DGFT files you added; normally "Free". Confirm on DGFT.',src:DGS,official:false}}
+function polOfOld(h){for(const [pre,st,txt,src] of POL)if(pre.some(p=>h.startsWith(p)))return {st,txt,src};return {st:'free',txt:'Normally "Free" to export (no licence). Confirm the 8-digit line on the DGFT ITC-HS export schedule.',src:'https://www.dgft.gov.in/CP/?opt=itchs-import-export'}}
+const POLB={cond:'<span class="badge ok">Free + conditions</span>',mixed:'<span class="badge warn">Some lines restricted</span>',free:'<span class="badge ok">Free ✓</span>',check:'<span class="badge warn">Free, check</span>',volatile:'<span class="badge bad">Rules change</span>',restricted:'<span class="badge bad">Restricted</span>',prohibited:'<span class="badge bad">Prohibited</span>'};
 /* EU extra border checks on Indian goods (Reg. 2019/1793 as amended in 2026) */
 const EUX=[[['070999'],'Okra: increased EU checks for pesticide residues.'],[['1006'],'Rice: increased EU checks for aflatoxins and ochratoxin A.'],[['090811','090812','090821','090822','090831','090832'],'Nutmeg, mace, cardamom: EU extra controls (aflatoxin).'],[['0904'],'Chilli/pepper (Capsicum, Piper, Pimenta): EU extra controls (aflatoxin, pesticides).'],[['0906'],'Cinnamon: EU extra border checks.'],[['0909'],'Anise, fennel, coriander, cumin, caraway seeds: EU extra controls.']];
 const euxOf=h=>{for(const [pre,t] of EUX)if(pre.some(p=>h.startsWith(p)))return t;return null};
@@ -283,7 +295,7 @@ function score(h){const {g,pol}=info(h),fy=fySeries(h),last=fy.length?fy[fy.leng
  const parts=[
   ['India already sells it',clamp((Math.log10(last+0.01)+1)/4,0,1),`India exported ${usdM(last)} in FY ${fy.length?fy[fy.length-1][0]:''}: proven suppliers and buyers exist.`],
   ['Growing',gr==null?0.4:clamp((gr+0.3)/0.8,0,1),gr==null?'No earlier year to compare.':`India's exports ${pct(gr)} vs the year before.`],
-  ['Free to export',{free:1,check:.6,volatile:.25,restricted:.1,prohibited:0}[pol.st],{free:'No licence normally needed.',check:'Free, but rules have changed before.',volatile:'Export rules change often.',restricted:'Needs a DGFT authorisation.',prohibited:'Export not allowed.'}[pol.st]],
+  ['Free to export',{free:1,cond:.85,mixed:.5,check:.6,volatile:.3,restricted:.1,prohibited:0}[pol.st],({free:'DGFT: Free, no licence.',cond:'DGFT: Free, with some conditions.',mixed:'DGFT: some lines restricted or prohibited.',check:'Free, but rules have changed before.',volatile:'DGFT says Free today, but this product\'s export rules change often.',restricted:'DGFT: needs an export authorisation.',prohibited:'DGFT: export not allowed.'})[pol.st]],
   ['Few rules',{1:1,2:.6,3:.25}[g.reg],['','Few approvals needed.','Some registrations and lab tests.','Many approvals, strict residue/sanitary checks.'][g.reg]],
   ['Easy to start',(g.per?.35:1)*({Low:1,Medium:.7,High:.4}[g.cap]),`${g.cap} capital · ${g.per?'perishable':'long shelf life'}.`]];
  const s=Math.round(parts.reduce((a,p)=>a+p[1]*20,0));return {s,parts,last,gr}}
@@ -343,7 +355,13 @@ function drawD(){const h=H,{g,b,pol}=info(h),s=SC[h],o=ov(h),it=C.items[h];
   <div class="card"><h2>🔢 8-digit lines (ITC-HS)</h2>${it[3].slice().sort((a,b)=>b[3]-a[3]).map(l=>{const g2=l[2]>0?l[3]/l[2]-1:null;return `<div class="row"><div class="l"><b>${esc(l[0])}</b><small>${esc(l[1])}</small></div><span class="v"><b style="color:var(--ink)">${usdM(l[3])}</b><br>${pct(g2)}</span></div>`}).join('')}</div>`}
  if(dt==='Countries')x=`<div id="ctry"><div class="card"><div class="note">Loading 3 years of country data…</div></div></div>${tsCountryCard(h)}`;
  if(dt==='Residue & rules'){const eu=euxOf(h);
-  x=`<div class="card"><h2>🚢 India export policy ${POLB[pol.st]}</h2><p style="margin:6px 0 0">${esc(pol.txt)} <a href="${esc(pol.src)}" target="_blank" rel="noopener">Source</a></p>${g.note?`<p style="margin:6px 0 0">${esc(g.note)}</p>`:''}</div>${dgftCard(h)}
+  const ls=dgLines(h)||[],cht=DG&&DG.chap[h.slice(0,2)];
+  x=`<div class="card"><h2>🚢 India export policy ${POLB[pol.st]}</h2><p style="margin:6px 0 0">${esc(pol.txt)}</p>${pol.adv?`<p style="margin:6px 0 0">⚠ ${esc(pol.adv.txt)} <a href="${esc(pol.adv.src)}" target="_blank" rel="noopener">Source</a></p>`:''}${g.note?`<p style="margin:6px 0 0">${esc(g.note)}</p>`:''}
+   ${(()=>{const gr=[];for(const [c,ds,[p,cd,nt]] of ls){const k=p+'|'+cd.slice(0,120);let g=gr.find(x=>x.k===k);if(!g)gr.push(g={k,p,cd,nt,items:[]});g.items.push([c,ds])}
+     return gr.map(g=>`<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div>${g.items.map(([c,ds])=>`<div><b>${esc(c)}</b> <small class="mut">${esc(ds)}</small></div>`).join('')}</div><span class="badge ${g.p==='Free'?'ok':g.p==='?'?'grey':'bad'}">${esc(g.p)}</span></div>${g.cd?`<div class="lesson" style="margin-top:6px">📋 <b>Condition:</b> ${esc(g.cd)}${/[.)]$/.test(g.cd)?'':' …'}${g.nt?` <span class="mut">(Notif. ${esc(g.nt)})</span>`:''}</div>`:''}</div>`).join('')})()}
+   ${C.items[h][3].some(l=>!DG.codes[l[0]])?`<p class="note">Some 8-digit codes here are not in the DGFT files (codes renamed in 2026, or chapter not added). Check them on DGFT.</p>`:''}
+   ${cht?`<details style="margin-top:10px"><summary style="font-weight:800;cursor:pointer">Chapter ${h.slice(0,2)} policy conditions (DGFT)</summary><p class="note" style="white-space:normal">${esc(cht)}</p></details>`:''}
+   <p class="note">${pol.official?esc(DG.source)+'. ':''}Long conditions may be shortened (…): read the full text on DGFT. Policies change by notification: confirm before a contract.</p></div>${dgftCard(h)}
   ${eu?`<button class="alert" style="cursor:default"><span>⚠ EU: ${esc(eu)} (EU Reg. 2019/1793, updated 2026)</span></button>`:''}
   <div class="card"><h2>🧪 Residue limits ${regB(g.reg)}</h2>
    <div class="row"><div class="l"><b>EU, Japan, India: 0.01 mg/kg default</b><small>If a pesticide has no specific limit for this product, 0.01 mg/kg applies (Canada and New Zealand use 0.1 mg/kg).</small></div></div>
@@ -408,7 +426,7 @@ $('#nList').onclick=async e=>{const b=e.target.closest('[data-del]');if(b&&confi
 const DGFT='https://www.dgft.gov.in/CP/?opt=itchs-import-export';
 function dgftCard(h){const ls=C.items[h][3].slice().sort((a,b)=>b[3]-a[3]);
  return `<div class="card" id="dgftCard"><h2>🔍 Check on DGFT before you finalise</h2>
- <div class="note" style="margin:0 0 8px"><b>1.</b> Tap <b>Copy</b> next to a code. <b>2.</b> Tap <b>Open DGFT</b>. <b>3.</b> On DGFT, scroll to <b>ITC(HS) based Export Policy</b> and tap <b>View</b>. <b>4.</b> Paste or type the code in the search box and read <b>Policy</b> and <b>Policy condition</b>.</div>
+ <div class="note" style="margin:0 0 8px"><b>1.</b> Tap <b>Copy</b> next to a code. <b>2.</b> Tap <b>Open DGFT</b>. <b>3.</b> On DGFT, scroll to <b>ITC(HS) based Export Policy</b> and tap <b>View</b>. <b>4.</b> The list there is by <b>chapter</b>: type the chapter <b>${h.slice(0,2)}</b> in Search and open Chapter ${h.slice(0,2)}. <b>5.</b> Inside it, find your 8-digit code (paste it in the page's search, or scroll) and read <b>Export Policy</b> and <b>Policy Condition</b>.</div>
  <a class="btn line" href="${DGFT}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin:0 0 8px">🌐 Open DGFT export policy</a>
  ${ls.map(l=>`<div class="row"><div class="l"><b style="font-size:19px;letter-spacing:.5px">${esc(l[0])}</b><small>${esc(l[1])}</small></div><button class="badge info" data-copy="${esc(l[0])}" style="border:0;white-space:nowrap;font-size:14px;padding:8px 14px">📋 Copy</button></div>`).join('')}<p class="note" id="copyMsg"></p></div>`}
 function copyText(c){try{if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(c).then(()=>true,()=>fb())}catch(e){}return Promise.resolve(fb());
@@ -485,8 +503,8 @@ function drawR(){$('#rTabs').innerHTML=RT.map(t=>`<button data-r="${t}" aria-pre
  if(rt==='Trade deals')x=`<div class="card"><h2>🤝 India's trade agreements</h2>${D.ftas.map(f=>`<div class="row"><div class="l"><b>${esc(f.countries)}</b><small>${esc(f.name)} · ${esc(f.since)}<br>${esc(f.cover)}</small></div>${lvl[f.level]}</div>`).join('')}</div>`;
  if(rt==='0% duty items')x=`<div class="card"><h2>🟢 0% duty for Indian agri & food</h2>${zero.map(f=>`<div class="row"><div class="l"><b>${esc(f.countries)}</b><small>${f.level==='all'?`All ${all.length} products in this app enter at 0%.`:`${esc(f.cover)}: most of the ${all.length} products are 0%; a few sensitive lines (often dairy, sugar, some meat) may be excluded.`}</small></div>${f.level==='all'?'<span class="badge ok">All ✓</span>':'<span class="badge ok">Most</span>'}</div>`).join('')}<p class="note">Check your exact HS line on <a href="https://www.macmap.org/" target="_blank" rel="noopener">ITC Market Access Map</a> (choose India as exporter).</p></div>`;
  if(rt==='Free to export'){const by={};for(const h of all){const p=polOf(h);(by[p.st]=by[p.st]||[]).push(h)}
-  x=`<div class="kpis">${['free','check','volatile','restricted','prohibited'].filter(k=>by[k]).map(k=>`<div class="kpi"><small>${POLB[k]}</small><b>${by[k].length}</b></div>`).join('')}</div>`+
-  `<div class="card"><h2>⚠ Not simply free</h2>${POL.map(([pre,st,txt,src])=>`<div class="row"><div class="l"><b>HS ${pre.join(', ')}</b><small>${esc(txt)} <a href="${esc(src)}" target="_blank" rel="noopener">Source</a></small></div>${POLB[st]}</div>`).join('')}</div><div class="card"><h2>✅ Everything else</h2><p style="margin:6px 0 0">The other ${by.free?by.free.length:0} agri & food codes are normally "Free" to export. Always confirm your 8-digit line on the <a href="https://www.dgft.gov.in/CP/?opt=itchs-import-export" target="_blank" rel="noopener">DGFT ITC-HS schedule</a> before a contract.</p></div>`}
+  x=`<div class="kpis">${['free','cond','mixed','check','volatile','restricted','prohibited'].filter(k=>by[k]).map(k=>`<div class="kpi"><small>${POLB[k]}</small><b>${by[k].length}</b></div>`).join('')}</div>`+
+  `<div class="card"><h2>⚠ Not simply free</h2>${POL.map(([pre,st,txt,src])=>`<div class="row"><div class="l"><b>HS ${pre.join(', ')}</b><small>${esc(txt)} <a href="${esc(src)}" target="_blank" rel="noopener">Source</a></small></div>${POLB[st]}</div>`).join('')}</div>${(()=>{const bad=all.filter(h=>['mixed','restricted','prohibited'].includes(polOf(h).off||'')).sort();return bad.length?`<div class="card"><h2>⛔ Restricted / prohibited lines (DGFT)</h2>${bad.map(h=>`<div class="row" data-h="${h}" style="cursor:pointer"><div class="l"><b>${esc(nameOf(h))}</b><small>HS ${h} · ${dgLines(h).filter(x=>x[2][0]!=='Free').map(x=>x[0]+' '+x[2][0]).join(', ')}</small></div>${POLB[polOf(h).off]}</div>`).join('')}</div>`:''})()}<div class="card"><h2>✅ Everything else</h2><p style="margin:6px 0 0">The other ${(by.free||[]).length+(by.cond||[]).length} agri & food codes are "Free" in the DGFT files (${(by.cond||[]).length} of them with conditions such as EU certificates or APEDA registration). Always confirm your 8-digit line on the <a href="https://www.dgft.gov.in/CP/?opt=itchs-import-export" target="_blank" rel="noopener">DGFT ITC-HS schedule</a> before a contract.</p></div>`}
  if(rt==='Least regulated'){const gs={};for(const h of all){const k=grpKey(h);(gs[k]=gs[k]||[]).push(h)}
   x=`<div class="card"><h2>📋 Product groups, fewest rules first</h2>${Object.keys(gs).sort((a,b)=>G[a].reg-G[b].reg||(G[a].per-G[b].per)).map(k=>{const top=gs[k].sort((a,b)=>SC[b].s-SC[a].s).slice(0,3);return `<div class="row"><div class="l"><b>${esc(G[k].n)} (${gs[k].length})</b><small>${G[k].per?'Perishable':'Long shelf life'} · ${G[k].cap} capital · e.g. ${top.map(h=>esc(nameOf(h))).join(', ')}</small></div>${regB(G[k].reg)}</div>`}).join('')}</div>`}
  x+=`<p class="note">Sources: ${D.sources.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')} · <a href="https://eur-lex.europa.eu/eli/reg_impl/2019/1793/eng" target="_blank" rel="noopener">EU Reg. 2019/1793 (2026)</a> · <a href="https://food.ec.europa.eu/plants/pesticides/maximum-residue-levels/qas-pesticides_sk" target="_blank" rel="noopener">EU MRL rules</a>.</p>`;$('#rBody').innerHTML=x}
