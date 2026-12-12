@@ -1,0 +1,16 @@
+{
+ "updated": "2026-12-12",
+ "years": [
+  "2023",
+  "2024",
+  "2025"
+ ],
+ "countries_reporting": {
+  "2022": 167,
+  "2023": 166,
+  "2024": 148,
+  "2025": 129
+ },
+ "calls": 80,
+ "source": "UN Comtrade (annual, HS, USD thousand; tonnes)"
+}
