@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Export Start</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#141414,#f1f1f1);--mut:light-dark(#666,#9c9c9c);--line:light-dark(#e5e5e5,#2b2b2b);--soft:light-dark(#f6f6f4,#1a1a1a);--red:#e4002b;--rs:light-dark(#fdecef,#3a1119);--grn:light-dark(#1f8a4c,#4cc283);--gs:light-dark(#e7f5ec,#12301f);--amb:light-dark(#9a6200,#f0b24a);--as:light-dark(#fff4e0,#33260c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-stretch:108%;font-weight:800;line-height:1.1;text-wrap:balance;margin:0}
+button,select,input{font:inherit;font-size:16px;color:var(--ink)}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+a{color:inherit}
+.app{max-width:720px;margin:0 auto;padding:0 18px}.mut{color:var(--mut)}.small{font-size:14px}.scroll{overflow-x:auto}[hidden]{display:none!important}
+.hd{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.hd .app{display:flex;justify-content:space-between;align-items:center;height:56px}
+.brand{font-weight:800;font-stretch:112%;font-size:18px;display:flex;gap:8px;align-items:center}.brand i{width:12px;height:12px;border-radius:3px;background:var(--red)}
+.ghost{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:15px}
+.btn{min-height:50px;padding:0 22px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700}
+.view{padding:22px 0 30px}
+.view h1{font-size:clamp(28px,6vw,40px)}.lead{font-size:17px;color:var(--mut);margin:8px 0 18px}
+h2.s{font-size:21px;margin:28px 0 8px}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.pill{flex:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.g{background:var(--gs);color:var(--grn)}.a{background:var(--as);color:var(--amb)}.r{background:var(--rs);color:var(--red)}.n{background:var(--soft);color:var(--mut)}
+.list{display:grid;gap:12px;margin-top:12px}
+.pc{display:block;text-align:left;width:100%;border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--bg)}
+.pc h3{font-size:18px}.pc p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.facts{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;font-size:15px}
+.facts li{padding-left:18px;position:relative}.facts li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--line)}
+.tabs2{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px 0 2px}.tabs2::-webkit-scrollbar{display:none}
+.tabs2 button{flex:none;min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:15px}
+.tabs2 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}td .pill{white-space:normal;display:inline-block}
+td.n2,th.n2{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{margin-top:14px;font-size:14px;color:var(--mut);padding:12px 14px;border-radius:12px;background:var(--soft)}
+.warn{border-left:4px solid var(--red);background:var(--rs);padding:12px 14px;border-radius:0 12px 12px 0;font-size:15px;margin-top:12px}
+.f{display:grid;gap:4px;font-size:14px;color:var(--mut);margin-top:12px}
+.f input,.f select{min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);width:100%}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.res{margin-top:18px;border-radius:16px;padding:18px;background:var(--soft)}
+.res .big{font-size:clamp(30px,8vw,44px);font-weight:800;font-stretch:108%;line-height:1}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--grn);flex:none}
+.chk.done span{color:var(--mut);text-decoration:line-through}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--grn);width:0;transition:width .3s}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav .app{display:grid;grid-template-columns:repeat(5,1fr);padding:0}
+.nav button{border:0;background:none;min-height:62px;font-size:12px;color:var(--mut);display:grid;place-items:center;gap:2px;padding:6px 0}
+.nav button svg{width:22px;height:22px}
+.nav button[aria-current=true]{color:var(--red);font-weight:700}
+.back{border:0;background:none;color:var(--mut);padding:0;min-height:44px;font-size:15px}
+.src{font-size:13px;color:var(--mut)}
+.live{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px}
+.sheet{position:fixed;inset:0;z-index:20;display:flex;justify-content:flex-end;background:rgba(0,0,0,.35)}
+.sheet .in{width:min(420px,100%);height:100%;overflow:auto;background:var(--bg);padding:18px 22px 40px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="hd"><div class="app"><span class="brand"><i></i>My Export Start</span><button class="ghost" id="openSet">Settings</button></div></header>
+
+<main class="app">
+<!-- HOME -->
+<section class="view" id="v-home">
+ <h1>Your export start from Barshi</h1>
+ <p class="lead" id="meLine"></p>
+ <div class="card"><div class="row"><b>My progress</b><span class="small mut" id="progTxt"></span></div><div class="bar"><i id="progBar"></i></div><button class="ghost" style="margin-top:12px" data-go="plan">Open checklist</button></div>
+ <h2 class="s">Best picks for you</h2>
+ <p class="small mut" style="margin:0">Ranked for a beginner with ₹2–10 lakh and no machinery: easy to source near Barshi, long shelf life, few rules.</p>
+ <div class="list" id="homePicks"></div>
+ <h2 class="s">Where Indian goods pay 0% duty</h2>
+ <div id="homeFta"></div>
+ <button class="ghost" style="margin-top:12px" data-go="ref">See all trade agreements</button>
+</section>
+
+<!-- PRODUCTS -->
+<section class="view" id="v-prod" hidden>
+ <h1>Products near Barshi</h1>
+ <p class="lead">Things you can buy within about 150 km and export without owning machinery.</p>
+ <div class="tabs2" id="pFilter"></div>
+ <div class="list" id="pList"></div>
+</section>
+
+<!-- PRODUCT DETAIL -->
+<section class="view" id="v-detail" hidden>
+ <button class="back" data-go="prod">← All products</button>
+ <h1 id="dName"></h1>
+ <p class="lead" id="dNote"></p>
+ <div class="tabs2" id="dTabs"></div>
+ <div id="dBody"></div>
+</section>
+
+<!-- CALCULATOR -->
+<section class="view" id="v-calc" hidden>
+ <h1>Profit calculator</h1>
+ <p class="lead">Enter your own numbers. Exchange rates update live.</p>
+ <label class="f">Product<select id="cProd"></select></label>
+ <div class="grid2">
+  <label class="f">Buying price (₹/kg)<input id="cBuy" type="number" inputmode="decimal" min="0"></label>
+  <label class="f">Quantity (kg)<input id="cQty" type="number" inputmode="decimal" min="1" value="500"></label>
+  <label class="f">Cleaning, packing, labels (₹/kg)<input id="cPack" type="number" inputmode="decimal" min="0" value="20"></label>
+  <label class="f">Transport to port + freight (₹/kg)<input id="cFrt" type="number" inputmode="decimal" min="0" value="25"></label>
+  <label class="f">Tests, certificates, other (₹ total)<input id="cFix" type="number" inputmode="decimal" min="0" value="25000"></label>
+  <label class="f">Selling currency<select id="cCur"><option>USD</option><option>AUD</option><option>GBP</option><option>AED</option><option>EUR</option></select></label>
+ </div>
+ <label class="f">Your selling price to the buyer (per kg, in that currency)<input id="cSell" type="number" inputmode="decimal" min="0" step="0.01" value="3"></label>
+ <div class="res" id="cOut"></div>
+ <p class="src" id="fxNote"></p>
+</section>
+
+<!-- REFERENCE -->
+<section class="view" id="v-ref" hidden>
+ <h1>Rules and trade deals</h1>
+ <div class="tabs2" id="rTabs"></div>
+ <div id="rBody"></div>
+</section>
+
+<!-- PLAN -->
+<section class="view" id="v-plan" hidden>
+ <h1>My checklist</h1>
+ <p class="lead">Ticks are saved on this phone.</p>
+ <div class="bar"><i id="progBar2"></i></div>
+ <div id="plan"></div>
+</section>
+</main>
+
+<nav class="nav"><div class="app">
+ <button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+ <button data-go="prod"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>Products</button>
+ <button data-go="calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>Profit</button>
+ <button data-go="ref"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>Rules</button>
+ <button data-go="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Plan</button>
+</div></nav>
+
+<div class="sheet" id="sheet" hidden><div class="in" role="dialog" aria-label="Settings">
+ <div class="row"><h2 style="font-size:24px">Settings</h2><button class="ghost" id="closeSet">Done</button></div>
+ <label class="f">UN Comtrade key (optional; free at comtradedeveloper.un.org). Without it the free preview is used.<input id="key" type="password" autocomplete="off"></label>
+ <label class="f">Data year for world demand<select id="year"><option>2024</option><option selected>2023</option><option>2022</option></select></label>
+ <p class="src">Built-in data last checked: <span id="upd"></span>. Ask Claude to refresh it, then redeploy.</p>
+ <button class="ghost" id="reset">Clear my checklist</button>
+</div></div>
+
+<script>
+(async()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('mes.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mes.'+k,JSON.stringify(v))}catch(e){}}};
+let D;try{D=await (await fetch('data.json',{cache:'no-cache'})).json()}catch(e){document.body.insertAdjacentHTML('afterbegin','<p class="warn">Could not load data.json.</p>');return}
+const NM={};'4:Afghanistan|8:Albania|12:Algeria|31:Azerbaijan|32:Argentina|36:Australia|40:Austria|48:Bahrain|50:Bangladesh|56:Belgium|64:Bhutan|76:Brazil|96:Brunei|100:Bulgaria|104:Myanmar|116:Cambodia|124:Canada|144:Sri Lanka|152:Chile|156:China|170:Colombia|191:Croatia|196:Cyprus|203:Czechia|208:Denmark|214:Dominican Rep.|218:Ecuador|222:El Salvador|233:Estonia|246:Finland|250:France|251:France|276:Germany|288:Ghana|300:Greece|344:Hong Kong|348:Hungary|352:Iceland|356:India|360:Indonesia|364:Iran|368:Iraq|372:Ireland|376:Israel|380:Italy|381:Italy|392:Japan|398:Kazakhstan|400:Jordan|404:Kenya|410:South Korea|414:Kuwait|418:Laos|422:Lebanon|426:Lesotho|428:Latvia|440:Lithuania|442:Luxembourg|458:Malaysia|462:Maldives|470:Malta|480:Mauritius|484:Mexico|490:Taiwan|504:Morocco|512:Oman|524:Nepal|528:Netherlands|554:New Zealand|566:Nigeria|578:Norway|579:Norway|586:Pakistan|604:Peru|608:Philippines|616:Poland|620:Portugal|634:Qatar|642:Romania|643:Russia|682:Saudi Arabia|699:India|702:Singapore|703:Slovakia|704:Viet Nam|705:Slovenia|710:South Africa|711:South Africa|724:Spain|752:Sweden|756:Switzerland|757:Switzerland|764:Thailand|784:UAE|792:Türkiye|804:Ukraine|818:Egypt|826:United Kingdom|840:USA|842:USA'.split('|').forEach(p=>{const i=p.indexOf(':');NM[+p.slice(0,i)]=p.slice(i+1)});
+const AGG=new Set([0,97,472,527,568,577,636,637,837,838,839,849,879,899]),IND=new Set([699,356]);
+const fmtUSD=v=>v>=1e9?'$'+(v/1e9).toFixed(1)+'B':v>=1e6?'$'+(v/1e6).toFixed(1)+'M':'$'+Math.round(v/1e3)+'K';
+const inr=v=>(v<0?'−':'')+'₹'+Math.abs(Math.round(v)).toLocaleString('en-IN');
+const ftaOf=c=>D.ftas.find(f=>f.codes.includes(+c));
+const dutyPill=c=>{const f=ftaOf(c);if(!f)return '<span class="pill n">Normal duty</span>';return {all:'<span class="pill g">0% (all goods)</span>',most:'<span class="pill g">0% very likely</span>',part:'<span class="pill a">Maybe lower</span>',pending:'<span class="pill n">Normal (EU deal soon)</span>',extra:'<span class="pill r">US duty +10%</span>'}[f.level]};
+const regTxt=r=>['','<span class="pill g">Few rules</span>','<span class="pill a">Some rules</span>','<span class="pill r">Many rules</span>'][r];
+const expPill=p=>/^Free$/.test(p.export.status)?'<span class="pill g">Free to export</span>':/^Free/.test(p.export.status)?'<span class="pill g">Free (check)</span>':'<span class="pill r">Risky policy</span>';
+$('#upd').textContent=D.updated;
+$('#meLine').textContent=`${D.me.place} · ${D.me.budget} · ${D.me.time}. ${D.me.rule}`;
+
+/* navigation */
+let cur='home';
+function go(v){cur=v;for(const s of $$('.view'))s.hidden=s.id!=='v-'+v;for(const b of $$('.nav button'))b.setAttribute('aria-current',b.dataset.go===v||(v==='detail'&&b.dataset.go==='prod'));window.scrollTo(0,0);try{history.replaceState(null,'','#'+v)}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(b.dataset.go)}const p=e.target.closest('[data-p]');if(p)openP(p.dataset.p)});
+
+/* home */
+const picks=[...D.products].filter(p=>!/Risky/.test(p.export.status)).sort((a,b)=>b.ease-a.ease||a.reg-b.reg);
+const pCard=p=>`<button class="pc" data-p="${p.id}"><div class="row"><h3>${esc(p.name)}</h3>${expPill(p)}</div><p>${esc(p.source)}</p><div class="tags">${regTxt(p.reg)}<span class="pill n">${p.perishable?'Perishable':'Long shelf life'}</span><span class="pill n">${esc(p.capital.split(':')[0])} capital</span></div></button>`;
+$('#homePicks').innerHTML=picks.slice(0,3).map(pCard).join('');
+$('#homeFta').innerHTML=D.ftas.filter(f=>f.level==='all'||f.level==='most').map(f=>`<div class="card"><div class="row"><b>${esc(f.countries)}</b>${f.level==='all'?'<span class="pill g">0% on everything</span>':'<span class="pill g">0% on most</span>'}</div><div class="small mut">${esc(f.cover)} · since ${esc(f.since)}</div></div>`).join('');
+
+/* products */
+let pf='All';const types=['All','Long shelf life','Fresh produce','Processed food'];
+function drawP(){$('#pFilter').innerHTML=types.map(t=>`<button aria-pressed="${t===pf}" data-t="${t}">${t}</button>`).join('');
+ const l=D.products.filter(p=>pf==='All'||(pf==='Long shelf life'&&!p.perishable)||(pf==='Fresh produce'&&p.type==='Farm produce'&&p.perishable)||(pf==='Processed food'&&/Processed/.test(p.type)));
+ $('#pList').innerHTML=l.map(pCard).join('')}
+$('#pFilter').onclick=e=>{const b=e.target.closest('[data-t]');if(b){pf=b.dataset.t;drawP()}};drawP();
+
+/* product detail */
+let P=null,dt='Overview';
+function openP(id){P=D.products.find(p=>p.id===id);dt='Overview';$('#dName').textContent=P.name;$('#dNote').textContent=P.note;drawD();go('detail')}
+const DT=['Overview','Countries','How to sell','Rules'];
+function drawD(){$('#dTabs').innerHTML=DT.map(t=>`<button aria-pressed="${t===dt}" data-d="${t}">${t}</button>`).join('');
+ const p=P;let h='';
+ if(dt==='Overview')h=`<div class="card"><ul class="facts"><li><b>Source near you:</b> ${esc(p.source)}</li><li><b>Money needed:</b> ${esc(p.capital)}</li><li><b>Shelf life:</b> ${esc(p.shelf)}</li><li><b>Trade code:</b> HS ${esc(p.hs)} (India ITC-HS ${esc(p.itc)})</li><li><b>Export status:</b> ${esc(p.export.status)}. ${esc(p.export.detail)} <a href="${esc(p.export.src)}" target="_blank" rel="noopener">Source</a></li>${p.mandi.perKg?`<li><b>Reference buying price:</b> ₹${p.mandi.perKg}/kg (${esc(p.mandi.label)}) <a href="${esc(p.mandi.src)}" target="_blank" rel="noopener">Source</a></li>`:''}</ul></div><button class="btn" style="margin-top:14px;width:100%" id="toCalc">Check profit for this product</button>`;
+ if(dt==='Countries'){h=`<div id="dem"><p class="mut">Loading world demand…</p></div>`}
+ if(dt==='How to sell')h=`<div class="card"><div class="row"><b>Bulk to businesses (B2B)</b><span class="pill g">Start here</span></div><p>${esc(p.b2b)}</p></div><div class="card"><b>Online to shoppers (B2C)</b><p>${esc(p.b2c)}</p></div><div class="card"><b>Where to find buyers</b><ul class="facts"><li>APEDA buyer-seller meets; Gulfood trade fair (Dubai, 15–19 Mar 2027)</li><li><a href="https://www.indiantradeportal.in/" target="_blank" rel="noopener">Indian Trade Portal</a>: market info and importer leads by country</li><li>Indian embassy trade wings in your target country</li><li>B2B platforms: Tridge, Alibaba, IndiaMART Export</li><li>Indian grocery chains abroad for diaspora products</li></ul></div>`;
+ if(dt==='Rules')h=`<div class="card"><b>In India</b><ul class="facts">${p.india.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="card"><div class="row"><b>In the buyer's country</b>${regTxt(p.reg)}</div><p>${esc(p.abroad)}</p></div>`;
+ $('#dBody').innerHTML=h;
+ if(dt==='Countries')loadDemand(p);
+ const tc=$('#toCalc');if(tc)tc.onclick=()=>{$('#cProd').value=p.id;setBuy();calc();go('calc')}}
+$('#dTabs').onclick=e=>{const b=e.target.closest('[data-d]');if(b){dt=b.dataset.d;drawD()}};
+
+/* live world demand: UN Comtrade in the browser, fallback to built-in snapshot */
+const cache={};
+async function fetchDemand(hs){const y=$('#year').value,key=$('#key').value.trim();
+ const q=new URLSearchParams({period:y,cmdCode:hs,flowCode:'M',partnerCode:'0'});if(key)q.set('subscription-key',key);
+ const url='https://comtradeapi.un.org/'+(key?'data/v1/get/C/A/HS?':'public/v1/preview/C/A/HS?')+q;
+ const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),12000);
+ const r=await fetch(url,{signal:ctl.signal});clearTimeout(t);if(!r.ok)throw new Error('HTTP '+r.status);
+ const j=await r.json();const m=new Map();
+ for(const x of j.data||[]){if(x.customsCode&&x.customsCode!=='C00')continue;if(+x.motCode||+x.partner2Code)continue;const c=+x.reporterCode;if(AGG.has(c)||IND.has(c))continue;const o=m.get(c)||{v:0,kg:0};o.v+=+x.primaryValue||0;o.kg+=+x.netWgt||0;m.set(c,o)}
+ const rows=[...m].map(([c,o])=>[c,o.v,o.kg]).sort((a,b)=>b[1]-a[1]).slice(0,15);if(!rows.length)throw new Error('no data');return {rows,year:y,live:true}}
+async function loadDemand(p){const box=$('#dem');const k=p.hs+$('#year').value;let res=cache[k];
+ if(!res){try{res=await fetchDemand(p.hs)}catch(e){const s=D.snap[p.hs];res=s?{rows:s.rows.map(r=>[r[0],r[1]*1e3,r[2]*1e3]).filter(r=>!IND.has(r[0])),year:s.year,live:false,why:e.message}:{rows:[],live:false,why:e.message}}cache[k]=res}
+ if(!box||P!==p)return;
+ if(!res.rows.length){box.innerHTML=`<div class="warn">Live world data could not load (${esc(res.why||'')}) and there's no built-in copy for this product yet. Try again later, or add a free UN Comtrade key in Settings.</div><button class="ghost" style="margin-top:12px" id="retry">Try again</button>`;$('#retry').onclick=()=>{delete cache[k];loadDemand(p)};return}
+ const tot=res.rows.reduce((a,r)=>a+r[1],0);
+ box.innerHTML=`<div class="row" style="margin:12px 0 4px"><b>Top buying countries, ${res.year}</b><span class="live ${res.live?'g':'n'}">${res.live?'Live: UN Comtrade':'Built-in copy'}</span></div><p class="small mut" style="margin:0">Imports of HS ${esc(p.hs)}, and the duty Indian goods pay there under trade deals.</p><div class="scroll"><table><thead><tr><th>Country</th><th class="n2">Buys a year</th><th class="n2">$/kg</th><th>Duty for India</th></tr></thead><tbody>${res.rows.map(r=>`<tr><td>${esc(NM[r[0]]||'Area '+r[0])}</td><td class="n2">${fmtUSD(r[1])}</td><td class="n2">${r[2]>0?(r[1]/r[2]).toFixed(2):'–'}</td><td>${dutyPill(r[0])}</td></tr>`).join('')}</tbody></table></div><p class="note">Best first targets: big buyers marked <b>0%</b>. "0% very likely" means the agreement covers 97–99% of goods; confirm your exact product on <a href="https://www.macmap.org/" target="_blank" rel="noopener">ITC Market Access Map</a>. Top ${res.rows.length} countries total ${fmtUSD(tot)}.</p>`}
+
+/* calculator with live FX */
+const FX0={USD:92.5,AUD:61.3,GBP:121.2,EUR:101.4,AED:25.19};let FX={...FX0},fxLive=false,fxDate='26 Nov 2026';
+$('#cProd').innerHTML=D.products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+function setBuy(){const p=D.products.find(x=>x.id===$('#cProd').value);$('#cBuy').value=p.mandi.perKg||'';$('#cBuy').placeholder=p.mandi.perKg?'':'Enter your price'}
+async function loadFX(){for(const u of ['https://api.frankfurter.dev/v1/latest?base=INR&symbols=USD,AUD,GBP,EUR','https://api.frankfurter.app/latest?from=INR&to=USD,AUD,GBP,EUR']){try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();const n={};for(const c of ['USD','AUD','GBP','EUR'])if(j.rates&&j.rates[c])n[c]=1/j.rates[c];if(n.USD){n.AED=n.USD/3.6725;FX={...FX0,...n};fxLive=true;fxDate=j.date;break}}catch(e){}}calc()}
+function calc(){const n=id=>+$('#'+id).value||0,q=Math.max(1,n('cQty')),c=$('#cCur').value,rate=FX[c];
+ const cost=(n('cBuy')+n('cPack')+n('cFrt'))*q+n('cFix'),rev=n('cSell')*rate*q,profit=rev-cost,margin=rev>0?profit/rev:0,be=cost/q/rate;
+ $('#cOut').innerHTML=n('cBuy')?`<div class="small mut">Profit on ${q.toLocaleString('en-IN')} kg</div><div class="big" style="color:${profit>=0?'var(--grn)':'var(--red)'}">${inr(profit)}</div><div class="small" style="margin-top:6px">${(margin*100).toFixed(0)}% margin · you receive ${inr(rev)} · total cost ${inr(cost)}</div><div class="small" style="margin-top:6px">Break-even selling price: <b>${c} ${be.toFixed(2)}/kg</b></div>`:'<div class="mut">Enter your buying price to see profit.</div>';
+ $('#fxNote').textContent=`1 ${c} = ₹${rate.toFixed(2)} · ${fxLive?'live rate, '+fxDate:'saved rate from '+fxDate+' (live rate unavailable)'}. Duty in the buyer's country is usually paid by the importer.`}
+$('#cProd').onchange=()=>{setBuy();calc()};for(const id of ['cBuy','cQty','cPack','cFrt','cFix','cSell','cCur'])$('#'+id).addEventListener('input',calc);
+setBuy();loadFX();
+
+/* reference */
+const RT=['Trade deals','0% duty items','Free to export','Least regulated'];let rt=RT[0];
+function drawR(){$('#rTabs').innerHTML=RT.map(t=>`<button aria-pressed="${t===rt}" data-r="${t}">${t}</button>`).join('');let h='';
+ if(rt==='Trade deals')h=`<p class="small mut">Countries India has trade agreements with, and how much they cut duty on Indian goods.</p>`+D.ftas.map(f=>`<div class="card"><div class="row"><b>${esc(f.countries)}</b>${{all:'<span class="pill g">0% on all</span>',most:'<span class="pill g">0% on most</span>',part:'<span class="pill a">Partial</span>',pending:'<span class="pill n">Not in force yet</span>',extra:'<span class="pill r">No deal</span>'}[f.level]}</div><div class="small">${esc(f.name)} · in force: ${esc(f.since)}</div><div class="small mut">${esc(f.cover)}</div></div>`).join('');
+ if(rt==='0% duty items'){const zero=D.ftas.filter(f=>f.level==='all'||f.level==='most');h=`<p class="small mut">Your products and the countries where they enter at 0% under an agreement. Australia and New Zealand: 0% on every product. Others cover 92–99% of goods: confirm the exact line on <a href="https://www.macmap.org/" target="_blank" rel="noopener">ITC Market Access Map</a>.</p><div class="scroll"><table><thead><tr><th>Product</th>${zero.map(f=>`<th>${esc(f.countries.split(',')[0])}</th>`).join('')}</tr></thead><tbody>${D.products.map(p=>`<tr><td>${esc(p.name)}</td>${zero.map(f=>`<td>${f.level==='all'?'<span class="pill g">0%</span>':'<span class="pill g">0%*</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="src">* Very likely 0%; check your 6-digit HS code.</p>`}
+ if(rt==='Free to export')h=`<p class="small mut">India's export policy for each product. "Free" means no DGFT licence. Always check the latest notification before signing a contract.</p>`+D.products.map(p=>`<div class="card"><div class="row"><b>${esc(p.name)}</b>${expPill(p)}</div><div class="small mut">${esc(p.export.detail)} <a href="${esc(p.export.src)}" target="_blank" rel="noopener">Source</a></div></div>`).join('')+`<div class="warn"><b>Avoid as a beginner:</b> ${esc(D.avoid)}</div>`;
+ if(rt==='Least regulated')h=`<p class="small mut">Sorted from fewest to most rules, in India and in buyer countries.</p>`+[...D.products].sort((a,b)=>a.reg-b.reg||b.ease-a.ease).map(p=>`<div class="card"><div class="row"><b>${esc(p.name)}</b>${regTxt(p.reg)}</div><div class="small"><b>India:</b> ${p.india.map(esc).join(', ')}</div><div class="small mut"><b>Abroad:</b> ${esc(p.abroad)}</div></div>`).join('');
+ h+=`<p class="src" style="margin-top:16px">Sources: ${D.sources.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}. Checked ${esc(D.updated)}.</p>`;
+ $('#rBody').innerHTML=h}
+$('#rTabs').onclick=e=>{const b=e.target.closest('[data-r]');if(b){rt=b.dataset.r;drawR()}};drawR();
+
+/* checklist */
+const PLAN=[['Get set up',['Apply for IEC on the DGFT website','Open a current account in your business name','Get FSSAI licence (needed for food exports)','Get APEDA RCMC registration']],
+ ['Pick your product',['Shortlist 2 products from the Products tab','Visit 3 local suppliers (dal mills, processors, farmers) and get prices','Collect 1 kg samples of each']],
+ ['Test the market',['Get a lab report for your samples','Make a 1-page price sheet in USD','Send samples to 10 importers in 2 countries marked 0% duty','Follow up after 2 weeks']],
+ ['First order',['Agree a small trial order with advance payment','Book freight through a freight forwarder','Get phytosanitary certificate and certificate of origin','Ship and track payment']]];
+let done=store.get('done',{});
+function drawPlan(){let n=0,t=0;$('#plan').innerHTML=PLAN.map(([h,items],i)=>`<h2 class="s">${i+1}. ${esc(h)}</h2>`+items.map((x,j)=>{const k=i+'-'+j;t++;if(done[k])n++;return `<label class="chk ${done[k]?'done':''}"><input type="checkbox" data-k="${k}" ${done[k]?'checked':''}><span>${esc(x)}</span></label>`}).join('')).join('');
+ const pc=Math.round(n/t*100);for(const b of ['#progBar','#progBar2'])$(b).style.width=pc+'%';$('#progTxt').textContent=`${n} of ${t} steps done`}
+$('#plan').onchange=e=>{const k=e.target.dataset.k;if(!k)return;done[k]=e.target.checked;store.set('done',done);drawPlan()};drawPlan();
+
+/* settings */
+for(const id of ['key','year']){const el=$('#'+id),v=store.get(id,null);if(v!=null)el.value=v;el.onchange=()=>{store.set(id,el.value);if(P&&dt==='Countries')loadDemand(P)}}
+$('#openSet').onclick=()=>$('#sheet').hidden=false;$('#closeSet').onclick=()=>$('#sheet').hidden=true;$('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').hidden=true};
+$('#reset').onclick=()=>{done={};store.set('done',done);drawPlan()};
+
+const h=location.hash.slice(1);go(['home','prod','calc','ref','plan'].includes(h)?h:'home');
+})();
+</script>
+</body></html>
