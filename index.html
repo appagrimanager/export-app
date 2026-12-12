@@ -81,6 +81,10 @@ button,select,input{font:inherit;color:var(--ink)}button{cursor:pointer}
 textarea.in,select.in{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10px;font-size:15px;background:#fff}
 </style></head><body>
 
+<div id="gate" style="position:fixed;inset:0;z-index:99;background:var(--bg);overflow:auto"><div class="wrap" style="padding-top:60px">
+ <div style="text-align:center;font-size:56px">🌏</div><h1 style="text-align:center;margin:6px 0 4px;color:var(--g)">Export Manager</h1>
+ <p class="note" style="text-align:center;margin:0 0 18px">Private app · only approved users</p>
+ <div class="card" id="gateBox"><div class="note">Loading…</div></div></div></div>
 <header class="top"><div class="wrap">
  <div><h1>🌏 Export Manager</h1><p>Barshi → World · all Indian agri & food exports</p></div>
  <button class="status" id="status" aria-label="Data status and settings">☁️ …</button>
@@ -189,7 +193,7 @@ textarea.in,select.in{width:100%;border:1.5px solid var(--line);border-radius:14
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('mes.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mes.'+k,JSON.stringify(v))}catch(e){}}};
-const VER='v4.6';
+const VER='v4.7';
 let D,C,DG=null;try{DG=await fetch('dgft.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null)}catch(e){}
 try{[D,C]=await Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>r.json()),fetch('catalog.json',{cache:'no-cache'}).then(r=>r.json())])}
 catch(e){document.body.insertAdjacentHTML('beforeend','<div class="wrap"><div class="alert">Could not load data.json / catalog.json. Upload both files to GitHub.</div></div>');return}
@@ -525,12 +529,26 @@ const CL={cfg:store.get('fbcfg',null),fb:null,user:null,email:'',editor:false,re
 const SDK='https://www.gstatic.com/firebasejs/10.14.1/';
 function parseCfg(txt){const o={};for(const k of ['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId']){const m=new RegExp(k+String.raw`\s*[:=]\s*["']([^"']+)["']`).exec(txt);if(m)o[k]=m[1]}return o.apiKey&&o.projectId&&o.appId?o:null}
 function applyCloud(){if(CL.data.done)done=CL.data.done;if(CL.data.tsExtra){EXTRA=CL.data.tsExtra;for(const h in C.items)SC[h]=score(h)}CL.lastAt=CL.data.at||'';drawAll()}
-async function cloudStart(){if(!CL.cfg)return drawCloud();try{
+async function cloudStart(){if(!CL.cfg){gate('setup');return drawCloud()}try{
   const [app,auth,fs]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js'),import(SDK+'firebase-firestore.js')]);
   const a=app.getApps().length?app.getApp():app.initializeApp(CL.cfg);CL.fb={app,auth,fs,a,au:auth.getAuth(a),db:fs.getFirestore(a)};
-  fs.onSnapshot(fs.doc(CL.fb.db,'export','shared'),s=>{CL.ready=true;CL.data=s.exists()?s.data():{};applyCloud()},err=>{CL.ready=false;CL.err=err.code;drawCloud();drawStatus()});
-  auth.onAuthStateChanged(CL.fb.au,u=>{CL.user=u;CL.email=u?u.email:'';CL.editor=false;if(u)checkEditor();drawCloud();drawStatus();drawPlan();if(view==='detail')drawD()});
- }catch(e){CL.err='Could not load Firebase (internet?)';drawCloud()}}
+  let unsub=null;
+  auth.onAuthStateChanged(CL.fb.au,u=>{CL.user=u;CL.email=u?u.email:'';CL.editor=false;CL.ready=false;if(unsub){unsub();unsub=null}
+   if(!u){gate('login');drawCloud();drawStatus();return}
+   gate('checking');
+   unsub=fs.onSnapshot(fs.doc(CL.fb.db,'export','shared'),s=>{CL.ready=true;CL.data=s.exists()?s.data():{};gate(null);applyCloud()},err=>{CL.ready=false;CL.err=err.code;gate(err.code==='permission-denied'?'denied':'error');drawCloud();drawStatus()});
+   checkEditor();drawCloud();drawStatus();drawPlan();if(view==='detail')drawD()});
+ }catch(e){CL.err='Could not load Firebase (internet?)';gate('error');drawCloud()}}
+function gate(mode){const g=$('#gate'),b=$('#gateBox');if(!mode){g.hidden=true;return}g.hidden=false;
+ if(mode==='checking'){b.innerHTML='<div class="note">Checking access…</div>';return}
+ if(mode==='setup'){b.innerHTML=`<h2>🔧 First-time setup on this phone</h2><div class="note" style="margin:0 0 8px">Paste the firebaseConfig from your Firebase project (Project settings → Your apps). The owner can send it to you.</div><textarea id="gCfg" rows="6" style="width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10px;font-size:13px" placeholder='const firebaseConfig = { apiKey: "...", ... };'></textarea><p class="note" id="gErr" style="color:var(--red)"></p><button class="btn" id="gSave">Save</button>`;
+  $('#gSave').onclick=()=>{const c=parseCfg($('#gCfg').value);if(!c){$('#gErr').textContent='Could not read it. Copy the whole firebaseConfig block.';return}store.set('fbcfg',c);location.reload()};return}
+ if(mode==='denied'){b.innerHTML=`<h2>🔒 Not allowed</h2><p style="margin:6px 0 12px"><b>${esc(CL.email)}</b> is not on the list of approved users. Ask the owner to add this email.</p><button class="btn line" id="gOut">Log in with another email</button>`;$('#gOut').onclick=()=>CL.fb.auth.signOut(CL.fb.au);return}
+ if(mode==='error'){b.innerHTML=`<h2>⚠ Could not connect</h2><p style="margin:6px 0 12px">${esc(CL.err||'Check your internet connection.')}</p><button class="btn" onclick="location.reload()">Try again</button><button class="btn line" id="gRm" style="margin-top:8px">Reset setup on this phone</button>`;$('#gRm').onclick=()=>{store.set('fbcfg',null);location.reload()};return}
+ b.innerHTML=`<h2>🔐 Log in</h2><label class="f">Email<input id="gEmail" type="email" autocomplete="username"></label><label class="f">Password<input id="gPass" type="password" autocomplete="current-password"></label><p class="note" id="gErr" style="color:var(--red)"></p><button class="btn" id="gIn">Log in</button><button class="btn line" id="gReset" style="margin-top:8px">Forgot password?</button>`;
+ const go=async()=>{try{await CL.fb.auth.signInWithEmailAndPassword(CL.fb.au,$('#gEmail').value.trim(),$('#gPass').value)}catch(e){$('#gErr').textContent={'auth/invalid-credential':'Wrong email or password.','auth/network-request-failed':'No internet.','auth/too-many-requests':'Too many tries. Wait a few minutes.','auth/operation-not-allowed':'Turn on Email/Password sign-in in Firebase.'}[e.code]||e.code}};
+ $('#gIn').onclick=go;$('#gPass').onkeydown=e=>{if(e.key==='Enter')go()};
+ $('#gReset').onclick=async()=>{const em=$('#gEmail').value.trim();if(!em){$('#gErr').textContent='Type your email first.';return}try{await CL.fb.auth.sendPasswordResetEmail(CL.fb.au,em);$('#gErr').style.color='var(--g)';$('#gErr').textContent='Reset link sent. Check your email.'}catch(e){$('#gErr').textContent=e.code}}}
 async function checkEditor(){try{const {fs}=CL.fb;await fs.setDoc(fs.doc(CL.fb.db,'export','shared'),{seen:{[CL.email.replace(/\./g,'_')]:new Date().toISOString()}},{merge:true});CL.editor=true;CL.err=''}
  catch(e){CL.editor=false;CL.err=e.code==='permission-denied'?'This email is not allowed to edit. Ask the owner to add it to the Firestore rules.':e.code}
  drawCloud();drawStatus();drawPlan();if(view==='detail')drawD()}
