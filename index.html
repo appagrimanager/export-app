@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Export Manager</title>
 <meta name="theme-color" content="#1c6b45">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Export Manager">
 <style>
 :root{--g:#1c6b45;--g2:#e5f2ea;--bg:#f3f5f3;--card:#fff;--ink:#1a1f1c;--mut:#6b736e;--line:#e2e8e4;--red:#c62828;--rs:#fdeeee;--amb:#c77a12;--as:#fdf3e1;--blue:#2a78a8;--bs:#e6f1f8}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -66,48 +66,68 @@ button,select,input{font:inherit;color:var(--ink)}button{cursor:pointer}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.35);display:flex;align-items:flex-end}
 .sheet .in{background:var(--bg);width:100%;max-width:720px;margin:0 auto;border-radius:22px 22px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
 @media(min-width:600px){.kpi{flex-basis:31%}}
+
+.search{width:100%;min-height:54px;padding:0 16px;border:2px solid var(--g);border-radius:16px;background:#fff;font-size:17px;font-weight:600;margin-top:12px}
+.hscroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px 0 4px;padding-bottom:2px}.hscroll::-webkit-scrollbar{display:none}
+.hscroll button{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px;white-space:nowrap}
+.hscroll button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.mut{color:var(--mut)}
+
+.ev h3{margin:0;font-size:17px;line-height:1.25}.ev .meta{color:var(--mut);font-size:13px;margin:4px 0 8px}
+.ev .imp{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.ev .imp .e{flex:none;font-weight:800;font-size:13px;border-radius:99px;padding:3px 9px}
+.e.pos{background:#e6f4ec;color:var(--g)}.e.neg{background:#fdecec;color:var(--red)}.e.mix{background:#fff4e0;color:var(--amb)}
+.lesson{background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}
+textarea.in,select.in{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10px;font-size:15px;background:#fff}
 </style></head><body>
 
 <header class="top"><div class="wrap">
- <div><h1>🌏 Export Manager</h1><p>Barshi → World · export planning in your hands</p></div>
- <button class="status" id="status" aria-label="Data status">☁️ Checking…</button>
+ <div><h1>🌏 Export Manager</h1><p>Barshi → World · all Indian agri & food exports</p></div>
+ <button class="status" id="status" aria-label="Data status and settings">☁️ …</button>
 </div></header>
 
 <div class="wrap">
  <nav class="pills" id="tabs"></nav>
 
- <!-- TODAY -->
  <section id="v-home">
   <p class="date" id="dayName"></p><p class="big" id="dayDate"></p>
   <div class="chips" id="hChips"></div>
   <div class="kpis" id="hKpis"></div>
-  <button class="alert" data-go="rules" data-sub="Free to export"><span>⚠ Avoid as a beginner: sugar, rice, wheat, onion: export rules keep changing</span><em>See ›</em></button>
-  <div class="card"><h2>🏆 Best picks for you <button data-go="prod">All ›</button></h2><div id="hPicks"></div></div>
+  <button class="alert" data-go="rules" data-sub="Free to export"><span>⚠ Avoid as a beginner: sugar, rice, onion: export rules keep changing</span><em>See ›</em></button>
+  <button class="alert" data-go="news" style="background:#fff4e0;border-color:#f3d9a6"><span id="hNews" style="color:var(--amb)">🌍 World events</span><em>See ›</em></button>
+  <button class="btn" data-go="prod">🔎 Search any HSN code</button>
+  <div class="card"><h2>📍 Near Barshi, by score</h2><div id="hBar"></div></div>
+  <div class="card"><h2>🏆 Highest scores, all India <button data-go="prod">All ›</button></h2><div id="hBest"></div></div>
   <div class="card"><h2>🌍 0% duty countries <button data-go="rules" data-sub="Trade deals">All ›</button></h2><div id="hFta"></div></div>
-  <button class="btn" data-go="plan">✅ Open my checklist</button>
   <button class="btn o" data-go="calc">💰 Check profit</button>
  </section>
 
- <!-- PRODUCTS -->
  <section id="v-prod" hidden>
-  <div class="mini" id="pFilter"></div>
+  <input class="search" id="pq" type="search" inputmode="search" placeholder="Type HSN code or name, e.g. 091030 or turmeric" autocomplete="off">
+  <div class="hscroll" id="pFilter"></div>
+  <p class="note" id="pCount"></p>
   <div id="pList"></div>
  </section>
 
- <!-- DETAIL -->
  <section id="v-detail" hidden>
-  <button class="back" data-go="prod">‹ All products</button>
+  <button class="back" data-go="prod">‹ Back to search</button>
   <div class="card" id="dHead"></div>
-  <div class="mini" id="dTabs"></div>
+  <div class="hscroll" id="dTabs"></div>
   <div id="dBody"></div>
  </section>
 
- <!-- PROFIT -->
+ <section id="v-news" hidden>
+  <div class="hscroll" id="nFilter"></div>
+  <p class="note" id="nNote"></p>
+  <div id="nList"></div>
+  <div id="nAdd"></div>
+ </section>
+
  <section id="v-calc" hidden>
+  <div class="card"><div class="row" style="border:0;padding:0"><div class="l" id="cName"></div></div></div>
   <div class="kpis" id="cKpis"></div>
   <div class="card">
    <h2>💰 Your numbers</h2>
-   <label class="f">Product<select id="cProd"></select></label>
    <div class="g2">
     <label class="f">Buying price ₹/kg<input id="cBuy" type="number" inputmode="decimal" min="0"></label>
     <label class="f">Quantity kg<input id="cQty" type="number" inputmode="decimal" min="1" value="500"></label>
@@ -121,13 +141,11 @@ button,select,input{font:inherit;color:var(--ink)}button{cursor:pointer}
   <p class="note" id="fxNote"></p>
  </section>
 
- <!-- RULES -->
  <section id="v-rules" hidden>
-  <div class="mini" id="rTabs"></div>
+  <div class="hscroll" id="rTabs"></div>
   <div id="rBody"></div>
  </section>
 
- <!-- PLAN -->
  <section id="v-plan" hidden>
   <div class="card"><h2>✅ My progress <span class="badge ok" id="pBadge"></span></h2><div class="bar"><i id="pBar"></i></div></div>
   <div id="plan"></div>
@@ -140,8 +158,12 @@ button,select,input{font:inherit;color:var(--ink)}button{cursor:pointer}
 <div class="sheet" id="sheet" hidden><div class="in">
  <div class="card" style="margin-top:0"><h2>⚙️ Settings <button id="closeSet">Done</button></h2>
   <label class="f">UN Comtrade key (optional, free at comtradedeveloper.un.org)<input id="key" type="password" autocomplete="off"></label>
-  <label class="f">World demand year<select id="year"><option>2024</option><option selected>2023</option><option>2022</option></select></label>
   <p class="note" id="setNote"></p>
+ </div>
+ <div class="card"><h2>📥 Add a TradeStat year</h2>
+  <div class="note" style="margin:0 0 8px">For 3 years of growth, download TradeStat → Export → Commodity-wise (all commodities, 8-digit) for FY 2023-24 and add it here.</div>
+  <label class="btn line" style="text-align:center;cursor:pointer">Choose TradeStat Excel file<input type="file" id="tsYear" accept=".xlsx,.xls,.csv" hidden></label>
+  <p class="note" id="tsMsg"></p>
  </div>
  <div class="card"><h2>☁️ Cloud sync & editing</h2>
   <div class="note" style="margin:0 0 6px" id="cloudInfo"></div>
@@ -151,14 +173,11 @@ button,select,input{font:inherit;color:var(--ink)}button{cursor:pointer}
 
 <div class="sheet" id="edit" hidden><div class="in">
  <div class="card" style="margin-top:0"><h2 id="eTitle">✏️ Edit</h2>
-  <label class="f">Buying price ₹/kg<input id="eBuy" type="number" inputmode="decimal" min="0"></label>
-  <label class="f">Where that price is from<input id="eBuyLbl"></label>
-  <label class="f">Export status<select id="eStat"><option>Free</option><option>Free, check before each order</option><option>Risky: rules change often</option><option>Restricted: needs DGFT licence</option><option>Prohibited</option></select></label>
-  <label class="f">Export rule details<input id="eDet"></label>
-  <label class="f">Source near Barshi<input id="eSrc"></label>
+  <label class="f">Your buying price ₹/kg<input id="eBuy" type="number" inputmode="decimal" min="0"></label>
+  <label class="f">Supplier / source near you<input id="eSrc"></label>
   <label class="f">Bulk buyers (B2B)<input id="eB2b"></label>
   <label class="f">Online selling (B2C)<input id="eB2c"></label>
-  <label class="f">My notes<input id="eNote"></label>
+  <label class="f">Notes<input id="eNote"></label>
   <p class="note" id="eErr" style="color:var(--red)"></p>
   <button class="btn" id="eSave">💾 Save for both editors</button>
   <button class="btn line" id="eCancel">Cancel</button>
@@ -170,149 +189,354 @@ button,select,input{font:inherit;color:var(--ink)}button{cursor:pointer}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('mes.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mes.'+k,JSON.stringify(v))}catch(e){}}};
-const VER='v3';
-let D;try{D=await (await fetch('data.json',{cache:'no-cache'})).json()}catch(e){document.body.insertAdjacentHTML('beforeend','<div class="wrap"><div class="alert">Could not load data.json</div></div>');return}
-const NM={};'4:Afghanistan|36:Australia|40:Austria|48:Bahrain|50:Bangladesh|56:Belgium|64:Bhutan|76:Brazil|96:Brunei|100:Bulgaria|104:Myanmar|116:Cambodia|124:Canada|144:Sri Lanka|156:China|191:Croatia|196:Cyprus|203:Czechia|208:Denmark|214:Dominican Rep.|233:Estonia|246:Finland|250:France|251:France|276:Germany|300:Greece|344:Hong Kong|348:Hungary|352:Iceland|360:Indonesia|364:Iran|368:Iraq|372:Ireland|376:Israel|380:Italy|381:Italy|392:Japan|398:Kazakhstan|400:Jordan|404:Kenya|410:South Korea|414:Kuwait|418:Laos|426:Lesotho|428:Latvia|440:Lithuania|442:Luxembourg|458:Malaysia|462:Maldives|470:Malta|480:Mauritius|484:Mexico|490:Taiwan|504:Morocco|512:Oman|524:Nepal|528:Netherlands|554:New Zealand|566:Nigeria|578:Norway|579:Norway|586:Pakistan|604:Peru|608:Philippines|616:Poland|620:Portugal|634:Qatar|642:Romania|643:Russia|682:Saudi Arabia|702:Singapore|703:Slovakia|704:Viet Nam|705:Slovenia|710:South Africa|711:South Africa|724:Spain|752:Sweden|756:Switzerland|757:Switzerland|764:Thailand|784:UAE|792:Türkiye|804:Ukraine|818:Egypt|826:United Kingdom|840:USA|842:USA'.split('|').forEach(p=>{const i=p.indexOf(':');NM[+p.slice(0,i)]=p.slice(i+1)});
-const AGG=new Set([0,97,472,527,568,577,636,637,837,838,839,849,879,899]),IND=new Set([699,356]);
-const usd=v=>v>=1e9?'$'+(v/1e9).toFixed(1)+'B':v>=1e6?'$'+(v/1e6).toFixed(1)+'M':'$'+Math.round(v/1e3)+'K';
-const inr=v=>(v<0?'−':'')+'₹'+Math.abs(Math.round(v)).toLocaleString('en-IN');
-const ftaOf=c=>D.ftas.find(f=>f.codes.includes(+c));
-const duty=c=>{const f=ftaOf(c);if(!f)return '<span class="badge grey">Normal duty</span>';return {all:'<span class="badge ok">0% ✓</span>',most:'<span class="badge ok">0% likely</span>',part:'<span class="badge warn">Maybe lower</span>',pending:'<span class="badge grey">EU deal soon</span>',extra:'<span class="badge bad">+10% US</span>'}[f.level]};
-const reg=r=>['','<span class="badge ok">Few rules</span>','<span class="badge warn">Some rules</span>','<span class="badge bad">Many rules</span>'][r];
-const exp=p=>/^Free$/.test(p.export.status)?'<span class="badge ok">Free ✓</span>':/^Free/.test(p.export.status)?'<span class="badge ok">Free</span>':'<span class="badge bad">Risky</span>';
-const emo={tur:'🫘',jowar:'🌾',pom:'🍎',fdpom:'🧊',raisin:'🍇',grape:'🍇',custard:'🍈',lemon:'🍋',onion:'🧅'};
+const VER='v4.3';
+let D,C;
+try{[D,C]=await Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>r.json()),fetch('catalog.json',{cache:'no-cache'}).then(r=>r.json())])}
+catch(e){document.body.insertAdjacentHTML('beforeend','<div class="wrap"><div class="alert">Could not load data.json / catalog.json. Upload both files to GitHub.</div></div>');return}
 
-/* tabs */
-const TABS=[['home','Today'],['prod','Products'],['calc','Profit'],['rules','Rules & deals'],['plan','My plan']];
-let view='home';
+/* ---------- reference tables ---------- */
+const NM={};'4:Afghanistan|12:Algeria|24:Angola|32:Argentina|36:Australia|40:Austria|48:Bahrain|50:Bangladesh|56:Belgium|64:Bhutan|68:Bolivia|76:Brazil|96:Brunei|100:Bulgaria|104:Myanmar|116:Cambodia|120:Cameroon|124:Canada|144:Sri Lanka|152:Chile|156:China|170:Colombia|188:Costa Rica|191:Croatia|196:Cyprus|203:Czechia|208:Denmark|214:Dominican Rep.|218:Ecuador|222:El Salvador|231:Ethiopia|233:Estonia|242:Fiji|246:Finland|250:France|251:France|262:Djibouti|268:Georgia|276:Germany|288:Ghana|300:Greece|320:Guatemala|328:Guyana|344:Hong Kong|348:Hungary|352:Iceland|360:Indonesia|364:Iran|368:Iraq|372:Ireland|376:Israel|380:Italy|381:Italy|384:Côte d’Ivoire|388:Jamaica|392:Japan|398:Kazakhstan|400:Jordan|404:Kenya|410:South Korea|414:Kuwait|417:Kyrgyzstan|418:Laos|422:Lebanon|426:Lesotho|428:Latvia|434:Libya|440:Lithuania|442:Luxembourg|446:Macao|450:Madagascar|454:Malawi|458:Malaysia|462:Maldives|466:Mali|470:Malta|478:Mauritania|480:Mauritius|484:Mexico|490:Taiwan|496:Mongolia|504:Morocco|508:Mozambique|512:Oman|516:Namibia|524:Nepal|528:Netherlands|554:New Zealand|566:Nigeria|578:Norway|579:Norway|586:Pakistan|591:Panama|598:Papua New Guinea|604:Peru|608:Philippines|616:Poland|620:Portugal|634:Qatar|642:Romania|643:Russia|646:Rwanda|682:Saudi Arabia|686:Senegal|688:Serbia|690:Seychelles|699:India|702:Singapore|703:Slovakia|704:Viet Nam|705:Slovenia|706:Somalia|710:South Africa|711:South Africa|716:Zimbabwe|724:Spain|729:Sudan|740:Suriname|752:Sweden|756:Switzerland|757:Switzerland|760:Syria|764:Thailand|768:Togo|780:Trinidad & Tobago|784:UAE|788:Tunisia|792:Türkiye|800:Uganda|804:Ukraine|818:Egypt|826:United Kingdom|834:Tanzania|840:USA|842:USA|858:Uruguay|860:Uzbekistan|862:Venezuela|887:Yemen|894:Zambia'.split('|').forEach(p=>{const i=p.indexOf(':');NM[+p.slice(0,i)]=p.slice(i+1)});
+const AGG=new Set([0,97,472,527,568,577,636,637,837,838,839,849,879,899]),IND=new Set([699,356]);
+const CH={'01':'Live animals','02':'Meat','03':'Fish & seafood','04':'Dairy, eggs, honey','05':'Other animal products','06':'Plants & flowers','07':'Vegetables & pulses','08':'Fruits & nuts','09':'Coffee, tea, spices','10':'Cereals','11':'Flours & milled','12':'Oilseeds & herbs','13':'Gums & extracts','14':'Plaiting materials','15':'Oils & fats','16':'Meat & fish preparations','17':'Sugar & sweets','18':'Cocoa','19':'Bakery & cereal foods','20':'Fruit & veg preparations','21':'Sauces & other food preps','22':'Beverages','23':'Animal feed & residues','24':'Tobacco'};
+const EMO={'01':'🐄','02':'🥩','03':'🦐','04':'🍯','05':'🦴','06':'🌸','07':'🥬','08':'🍎','09':'🌶️','10':'🌾','11':'🥣','12':'🌻','13':'🧪','14':'🎋','15':'🫒','16':'🥫','17':'🍬','18':'🍫','19':'🍪','20':'🥒','21':'🥄','22':'🧃','23':'🐟','24':'🍂'};
+const NAMEFIX={'100630':'Rice, milled (incl. basmati)','100640':'Broken rice','100620':'Brown (husked) rice','071360':'Pigeon peas (tur)','071320':'Chickpeas (chana)','071331':'Green gram (moong)','071340':'Lentils (masoor)','071310':'Peas, dried','230400':'Soybean meal / oil cake','210690':'Food preparations n.e.s.','020230':'Buffalo meat, boneless, frozen','081340':'Other dried fruit (tamarind etc.)','081090':'Other fresh fruit (pomegranate, tamarind, lichi)','090421':'Chillies, dried, whole','090422':'Chillies, crushed or ground','090831':'Cardamom, whole','090111':'Coffee, not roasted','090240':'Black tea, bulk','090230':'Black tea, small packs','080132':'Cashew kernels','170114':'Cane sugar (raw), incl. jaggery lines','170199':'Sugar, refined','120740':'Sesame seeds','120242':'Groundnuts, shelled','070310':'Onions and shallots','080610':'Grapes, fresh','080620':'Raisins (dried grapes)','100590':'Maize','100190':'Wheat','100790':'Sorghum (jowar)','110290':'Cereal flours (jowar, millet etc.)','200899':'Fruit preparations n.e.s.','210390':'Sauces and spice mixes','190590':'Bread, biscuits and bakery','091030':'Turmeric','090931':'Cumin seeds','080550':'Lemons and limes','081190':'Frozen fruit and pulp','030617':'Shrimps and prawns, frozen','040900':'Natural honey'};
+const nameOf=h=>NAMEFIX[h]||(C.items[h]?C.items[h][0]:'HS '+h);
+/* group rules by HS heading */
+const G={
+ live:{n:'Live animals',reg:3,per:true,cap:'High',ag:['Animal Husbandry Dept. permits','Veterinary health certificate'],res:['Animal health certificates required by every buyer country'],b2b:'Government-to-government or specialised livestock traders.',b2c:'Not practical.'},
+ meat:{n:'Meat',reg:3,per:true,cap:'High',ag:['APEDA RCMC','APEDA-registered abattoir & processing plant','Export Inspection Council (EIC) certificate where required'],res:['Veterinary drug residue limits','Approved-plant lists in each buyer country'],b2b:'Bulk frozen buyers in Viet Nam, Malaysia, Egypt, Gulf via established packers.',b2c:'Not practical.',note:'Export of beef (cow meat) is prohibited; buffalo meat is exported from APEDA-registered plants.'},
+ fish:{n:'Fish & seafood',reg:3,per:true,cap:'High',ag:['MPEDA registration','EIC approval for EU and other strict markets'],res:['Antibiotic residue limits (strict in EU, USA)','Histamine limits for some fish'],b2b:'Seafood importers in USA, China, Japan, EU.',b2c:'Not practical.'},
+ dairy:{n:'Dairy & eggs',reg:3,per:true,cap:'High',ag:['APEDA RCMC','EIC certificate for EU-type markets','FSSAI licence'],res:['Veterinary drug and contaminant limits'],b2b:'Gulf and South-East Asian importers.',b2c:'Ghee and paneer for Indian stores abroad.'},
+ honey:{n:'Honey',reg:3,per:false,cap:'Medium',ag:['APEDA RCMC','EIC certificate (EU)','FSSAI licence','NMR/adulteration test reports'],res:['Antibiotic and pesticide residue limits','Authenticity (sugar syrup) testing'],b2b:'Packers in USA, Saudi Arabia, UAE, EU.',b2c:'Raw / organic honey jars online.'},
+ animal:{n:'Other animal products',reg:3,per:false,cap:'Medium',ag:['Veterinary / sanitary certificates'],res:['Sanitary rules differ by product'],b2b:'Specialised importers.',b2c:'Not practical.'},
+ plants:{n:'Plants & flowers',reg:2,per:true,cap:'Medium',ag:['APEDA RCMC','Phytosanitary certificate'],res:['Pest-free rules; some countries need import permits'],b2b:'Flower auctions and importers (Netherlands, UK, Gulf).',b2c:'Not practical.'},
+ veg:{n:'Fresh vegetables',reg:3,per:true,cap:'Medium',ag:['APEDA RCMC','Phytosanitary certificate','APEDA farm registration and residue monitoring for EU'],res:['Pesticide residue limits are the main risk'],b2b:'Gulf, Malaysia, Sri Lanka, UK ethnic importers.',b2c:'Not practical.'},
+ pulses:{n:'Pulses',reg:2,per:false,cap:'Low',ag:['APEDA RCMC','FSSAI licence','Phytosanitary certificate'],res:['Pesticide residue limits (e.g. glyphosate checks)','Moisture and insect checks'],b2b:'Indian grocery importers in USA, UK, UAE, Canada, Australia.',b2c:'1–2 kg branded packs on Amazon abroad.'},
+ dveg:{n:'Dried & preserved vegetables',reg:2,per:false,cap:'Low',ag:['APEDA RCMC','FSSAI licence'],res:['Pesticide residues, microbes, sulphites if used'],b2b:'Food manufacturers and spice blenders abroad.',b2c:'Dehydrated onion/garlic powders online.'},
+ fruit:{n:'Fresh fruit',reg:3,per:true,cap:'Medium',ag:['APEDA RCMC','APEDA-registered packhouse','Phytosanitary certificate','Traceability (GrapeNet/AnarNet etc.) for EU'],res:['Pesticide residue limits','Some countries need treatment protocols (irradiation, vapour heat) or bar Indian fruit'],b2b:'Fruit importers in UAE, Saudi, Netherlands, UK.',b2c:'Not practical.'},
+ nuts:{n:'Nuts',reg:2,per:false,cap:'Medium',ag:['Cashew EPC / APEDA RCMC','FSSAI licence'],res:['Aflatoxin limits (Codex/EU)','Insect and moisture checks'],b2b:'Nut packers in UAE, USA, EU, Japan.',b2c:'Premium cashew packs online.'},
+ dfruit:{n:'Dried, frozen & processed fruit',reg:2,per:false,cap:'Low',ag:['APEDA RCMC','FSSAI licence'],res:['Pesticide residues, sulphites (dried fruit), microbes'],b2b:'Dried-fruit packers and snack brands.',b2c:'Snack packs on Amazon / Faire.'},
+ coffee:{n:'Coffee',reg:2,per:false,cap:'Medium',ag:['Coffee Board registration','FSSAI licence'],res:['Ochratoxin A limits (EU)'],b2b:'Roasters and green-coffee importers (Italy, Germany, Russia).',b2c:'Specialty roasted coffee online.'},
+ tea:{n:'Tea',reg:2,per:false,cap:'Medium',ag:['Tea Board registration','FSSAI licence'],res:['Pesticide residues and anthraquinone checks (EU)'],b2b:'Blenders and packers (UAE, Russia, Iran, UK).',b2c:'Small packs online.'},
+ spice:{n:'Spices',reg:2,per:false,cap:'Low',ag:['Spices Board CRES registration','FSSAI licence','Lab report: aflatoxin, pesticide residues, Salmonella'],res:['EU aflatoxin limit for chilli, pepper, nutmeg, ginger, turmeric: 5 µg/kg (B1), 10 µg/kg (total)','Ethylene oxide must not be used','Sudan/artificial dyes prohibited'],b2b:'Spice importers, blenders, Indian grocery wholesalers.',b2c:'Retail packs and masalas online.'},
+ cereal:{n:'Cereals',reg:2,per:false,cap:'Medium',ag:['APEDA RCMC','FSSAI licence','Phytosanitary certificate'],res:['Aflatoxin and ochratoxin A limits','Pesticide residues (e.g. tricyclazole in rice for EU)'],b2b:'Bulk importers in Gulf, Africa, South-East Asia.',b2c:'Millet / specialty grain packs online.'},
+ flour:{n:'Flours & milled products',reg:2,per:false,cap:'Low',ag:['APEDA RCMC','FSSAI licence'],res:['Mycotoxin and pesticide limits; gluten-free claims must be tested'],b2b:'Indian grocery importers; health-food brands.',b2c:'Gluten-free millet flour packs online.'},
+ oilseed:{n:'Oilseeds',reg:2,per:false,cap:'Medium',ag:['APEDA / IOPEPC registration','FSSAI licence','Lab report: aflatoxin, Salmonella, residues'],res:['Aflatoxin limits (EU groundnut for further processing: 8 µg/kg B1, 15 µg/kg total)','Salmonella and ethylene-oxide checks on sesame'],b2b:'Crushers, confectioners, bakeries abroad.',b2c:'Not common.'},
+ herb:{n:'Medicinal & aromatic plants',reg:2,per:false,cap:'Low',ag:['APEDA / Pharmexcil registration as applicable','FSSAI if sold as food'],res:['Pesticide residues, heavy metals; some species need CITES/legal-procurement papers'],b2b:'Herbal extract and supplement makers.',b2c:'Herbal tea / powders online.'},
+ seeds:{n:'Seeds for sowing',reg:3,per:false,cap:'Medium',ag:['Seed export authorisation may be needed','Phytosanitary certificate'],res:['Seed purity and phytosanitary rules'],b2b:'Seed companies.',b2c:'Not practical.'},
+ gum:{n:'Gums & plant extracts',reg:2,per:false,cap:'Medium',ag:['APEDA / Shellac EPC registration','FSSAI if food grade'],res:['Food-grade purity specs'],b2b:'Food and industrial processors (USA, EU, China).',b2c:'Not practical.'},
+ plait:{n:'Plaiting materials',reg:1,per:false,cap:'Low',ag:['Phytosanitary certificate if raw plant material'],res:['Pest-free rules'],b2b:'Craft and furniture makers.',b2c:'Craft supplies online.'},
+ oil:{n:'Oils & fats',reg:2,per:false,cap:'High',ag:['APEDA / IOPEPC registration','FSSAI licence'],res:['Contaminant limits (erucic acid, PAHs etc.)'],b2b:'Packers and food industry abroad.',b2c:'Cold-pressed oils online.'},
+ prep:{n:'Meat & fish preparations',reg:3,per:false,cap:'High',ag:['FSSAI licence','EIC/MPEDA approvals'],res:['Sanitary approvals and residue limits'],b2b:'Food distributors.',b2c:'Not common.'},
+ sugar:{n:'Sugar',reg:2,per:false,cap:'High',ag:['DGFT quota or authorisation'],res:['Quality specs'],b2b:'Bulk only.',b2c:'Not practical.'},
+ sweets:{n:'Confectionery & jaggery products',reg:2,per:false,cap:'Low',ag:['APEDA RCMC','FSSAI licence'],res:['Additive, colour and labelling rules'],b2b:'Indian grocery importers.',b2c:'Sweets / jaggery packs online.'},
+ cocoa:{n:'Cocoa & chocolate',reg:2,per:false,cap:'Medium',ag:['FSSAI licence'],res:['Cadmium and contaminant limits (EU)'],b2b:'Confectioners.',b2c:'Craft chocolate online.'},
+ bakery:{n:'Bakery & cereal foods',reg:2,per:false,cap:'Low',ag:['APEDA RCMC','FSSAI licence','US FDA facility registration (USA)'],res:['Additives, allergens and labelling rules'],b2b:'Indian grocery importers and distributors.',b2c:'Snack and ready-to-cook packs online.'},
+ fvprep:{n:'Fruit & vegetable preparations',reg:2,per:false,cap:'Low',ag:['APEDA RCMC','FSSAI licence','US FDA facility registration (USA)'],res:['Additives, microbes, residues; labelling'],b2b:'Pickle/pulp buyers, Indian grocery importers.',b2c:'Pickles, chutneys, pulp packs online.'},
+ misc:{n:'Sauces & other food preparations',reg:2,per:false,cap:'Low',ag:['APEDA RCMC','FSSAI licence','US FDA facility registration (USA)'],res:['Additives, allergens and labelling rules'],b2b:'Distributors and private-label brands.',b2c:'Masalas, instant mixes online.'},
+ bev:{n:'Beverages',reg:3,per:false,cap:'Medium',ag:['FSSAI licence','Excise / state licences for alcohol','APEDA RCMC'],res:['Labelling and alcohol rules differ by country'],b2b:'Importers and distributors.',b2c:'Restricted for alcohol.'},
+ feed:{n:'Animal feed & residues',reg:2,per:false,cap:'High',ag:['APEDA / IOPEPC registration','Feed safety certificates'],res:['Aflatoxin and GMO rules for feed'],b2b:'Feed mills abroad (bulk).',b2c:'Not practical.'},
+ tob:{n:'Tobacco',reg:3,per:false,cap:'High',ag:['Tobacco Board registration'],res:['Heavy taxes and licensing abroad'],b2b:'Licensed importers only.',b2c:'Not allowed online in most countries.'}};
+function grpKey(h){const c=h.slice(0,2),h4=h.slice(0,4);
+ return {'01':'live','02':'meat','03':'fish','05':'animal','06':'plants','13':'gum','14':'plait','15':'oil','16':'prep','18':'cocoa','19':'bakery','20':'fvprep','21':'misc','22':'bev','23':'feed','24':'tob','11':'flour','10':'cereal'}[c]
+ ||(c==='04'?(h4==='0409'?'honey':'dairy'):c==='07'?(h4==='0713'?'pulses':['0710','0711','0712','0714'].includes(h4)?'dveg':'veg'):c==='08'?(['0801','0802'].includes(h4)?'nuts':['0811','0812','0813','0814'].includes(h4)?'dfruit':'fruit'):c==='09'?(h4==='0901'?'coffee':h4==='0902'?'tea':'spice'):c==='12'?(h4==='1209'?'seeds':h4==='1211'?'herb':'oilseed'):c==='17'?(h4==='1701'?'sugar':'sweets'):'misc')}
+/* India export policy exceptions (everything else: normally Free, confirm on DGFT) */
+const POL=[
+ [['170114','170199'],'restricted','Sugar: exports banned 13 May–30 Sep 2026, then back to "Restricted" (needs authorisation) unless extended. Jaggery lines inside 1701 may differ.','https://a2ztaxcorp.net/government-prohibits-sugar-exports-till-september-30-2026-dgft-revises-export-policy-from-restricted-to-prohibited-to-safeguard-domestic-availability-and-food-sec/'],
+ [['0703'],'volatile','Onion: ban, 40% duty and $550/t minimum price were all used between 2023 and 2026. Contracts can stop overnight.','https://prasangiexports.com/blog/india-onion-export-policy-2026'],
+ [['1006'],'volatile','Rice: export rules changed many times since 2022. Check the latest DGFT notification before any contract.','https://www.dgft.gov.in/CP/?opt=notification'],
+ [['1001'],'check','Wheat: the four-year export ban was lifted to "Free" in late 2026. Check for new conditions.','https://thesecretariat.in/article/india-s-wheat-export-u-turn-regaining-lost-markets-emerge-as-bigger-challenge'],
+ [['0713'],'check','Pulses: made "Free" in 2017 (DGFT Notification 38/2015-20) but banned or capped at times since.','https://content.dgft.gov.in/Website/Notification38eng.pdf'],
+ [['0201','0202'],'check','Meat of cows (beef) cannot be exported; buffalo meat is allowed from APEDA-registered plants. Check the 8-digit line.','https://www.dgft.gov.in/CP/?opt=itchs-import-export'],
+ [['01'],'check','Live animals need special permits and health certificates.','https://www.dgft.gov.in/CP/?opt=itchs-import-export'],
+ [['1209'],'check','Some seeds for sowing need an export authorisation.','https://www.dgft.gov.in/CP/?opt=itchs-import-export']];
+function polOf(h){for(const [pre,st,txt,src] of POL)if(pre.some(p=>h.startsWith(p)))return {st,txt,src};return {st:'free',txt:'Normally "Free" to export (no licence). Confirm the 8-digit line on the DGFT ITC-HS export schedule.',src:'https://www.dgft.gov.in/CP/?opt=itchs-import-export'}}
+const POLB={free:'<span class="badge ok">Free ✓</span>',check:'<span class="badge warn">Free, check</span>',volatile:'<span class="badge bad">Rules change</span>',restricted:'<span class="badge bad">Restricted</span>',prohibited:'<span class="badge bad">Prohibited</span>'};
+/* EU extra border checks on Indian goods (Reg. 2019/1793 as amended in 2026) */
+const EUX=[[['070999'],'Okra: increased EU checks for pesticide residues.'],[['1006'],'Rice: increased EU checks for aflatoxins and ochratoxin A.'],[['090811','090812','090821','090822','090831','090832'],'Nutmeg, mace, cardamom: EU extra controls (aflatoxin).'],[['0904'],'Chilli/pepper (Capsicum, Piper, Pimenta): EU extra controls (aflatoxin, pesticides).'],[['0906'],'Cinnamon: EU extra border checks.'],[['0909'],'Anise, fennel, coriander, cumin, caraway seeds: EU extra controls.']];
+const euxOf=h=>{for(const [pre,t] of EUX)if(pre.some(p=>h.startsWith(p)))return t;return null};
+/* near-Barshi picks (from data.json) keyed by HS6 */
+const BAR={};for(const p of D.products)BAR[p.hs]=p;
+
+/* ---------- helpers ---------- */
+const usdK=k=>k>=1e6?'$'+(k/1e6).toFixed(2)+'B':k>=1e3?'$'+(k/1e3).toFixed(1)+'M':'$'+Math.round(k)+'K';
+const usdM=m=>m>=1000?'$'+(m/1000).toFixed(2)+'B':m>=1?'$'+m.toFixed(1)+'M':'$'+Math.round(m*1000)+'K';
+const inr=v=>(v<0?'−':'')+'₹'+Math.abs(Math.round(v)).toLocaleString('en-IN');
+const pct=v=>v==null||!isFinite(v)?'–':(v>=0?'+':'')+(v*100).toFixed(0)+'%';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const ftaOf=c=>D.ftas.find(f=>f.codes.includes(+c));
+const duty=c=>{const f=ftaOf(c);if(!f)return '<span class="badge grey">Normal</span>';return {all:'<span class="badge ok">0% ✓</span>',most:'<span class="badge ok">0% likely</span>',part:'<span class="badge warn">Maybe lower</span>',pending:'<span class="badge grey">EU deal soon</span>',extra:'<span class="badge bad">+10% US</span>'}[f.level]};
+const regB=r=>['','<span class="badge ok">Few rules</span>','<span class="badge warn">Some rules</span>','<span class="badge bad">Many rules</span>'][r];
+
+/* ---------- India FY series (TradeStat; extra years can be uploaded) ---------- */
+let EXTRA=store.get('tsExtra',null); // {years:[...], rows:{hs8:{yr:v}}}
+function fySeries(h){const it=C.items[h];if(!it)return [];const s={};C.meta.years.forEach((y,i)=>s[y]=i===0?it[1]:it[2]);
+ if(EXTRA)for(const y of EXTRA.years){let t=0,f=false;for(const l of it[3]){const v=EXTRA.rows[l[0]];if(v&&v[y]!=null){t+=v[y];f=true}}if(f)s[y]=Math.round(t*1000)/1000}
+ return Object.keys(s).sort().map(y=>[y,s[y]])}
+
+/* ---------- score ---------- */
+function info(h){const gk=grpKey(h),g={...G[gk]},b=BAR[h],pol=polOf(h);
+ if(b){g.reg=b.reg;g.per=b.perishable;g.cap=/^Low/.test(b.capital)?'Low':/^High/.test(b.capital)?'High':'Medium'}
+ return {gk,g,b,pol}}
+function score(h){const {g,pol}=info(h),fy=fySeries(h),last=fy.length?fy[fy.length-1][1]:0,prev=fy.length>1?fy[fy.length-2][1]:0;
+ const gr=prev>0?last/prev-1:null;
+ const parts=[
+  ['India already sells it',clamp((Math.log10(last+0.01)+1)/4,0,1),`India exported ${usdM(last)} in FY ${fy.length?fy[fy.length-1][0]:''}: proven suppliers and buyers exist.`],
+  ['Growing',gr==null?0.4:clamp((gr+0.3)/0.8,0,1),gr==null?'No earlier year to compare.':`India's exports ${pct(gr)} vs the year before.`],
+  ['Free to export',{free:1,check:.6,volatile:.25,restricted:.1,prohibited:0}[pol.st],{free:'No licence normally needed.',check:'Free, but rules have changed before.',volatile:'Export rules change often.',restricted:'Needs a DGFT authorisation.',prohibited:'Export not allowed.'}[pol.st]],
+  ['Few rules',{1:1,2:.6,3:.25}[g.reg],['','Few approvals needed.','Some registrations and lab tests.','Many approvals, strict residue/sanitary checks.'][g.reg]],
+  ['Easy to start',(g.per?.35:1)*({Low:1,Medium:.7,High:.4}[g.cap]),`${g.cap} capital · ${g.per?'perishable':'long shelf life'}.`]];
+ const s=Math.round(parts.reduce((a,p)=>a+p[1]*20,0));return {s,parts,last,gr}}
+const scoreB=s=>s>=70?`<span class="badge ok">${s} · Good start</span>`:s>=50?`<span class="badge warn">${s} · Possible</span>`:`<span class="badge bad">${s} · Hard</span>`;
+const SC={};for(const h in C.items)SC[h]=score(h);
+
+/* ---------- tabs / navigation ---------- */
+const TABS=[['home','Today'],['prod','Products'],['news','World events'],['calc','Profit'],['rules','Rules & deals'],['plan','My plan']];
+let view='home',rt='Trade deals';
 function drawTabs(){$('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-go="${k}" aria-pressed="${k===view||(view==='detail'&&k==='prod')}">${l}</button>`).join('')}
 function go(v,sub){view=v;for(const s of $$('section'))s.hidden=s.id!=='v-'+v;drawTabs();if(sub&&v==='rules'){rt=sub;drawR()}
  const b=$('#tabs [aria-pressed=true]');if(b)b.scrollIntoView({inline:'center',block:'nearest'});window.scrollTo(0,0);try{history.replaceState(null,'','#'+v)}catch(e){}}
-document.addEventListener('click',e=>{if(e.target.closest('[data-open=set]')){$('#sheet').hidden=false;return}const b=e.target.closest('[data-go]');if(b)go(b.dataset.go,b.dataset.sub);const p=e.target.closest('[data-p]');if(p)openP(p.dataset.p)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-open=set]')){$('#sheet').hidden=false;return}const b=e.target.closest('[data-go]');if(b)go(b.dataset.go,b.dataset.sub);const p=e.target.closest('[data-h]');if(p)openP(p.dataset.h)});
 
-/* today */
+/* ---------- today ---------- */
 const now=new Date();$('#dayName').textContent=now.toLocaleDateString('en-IN',{weekday:'long'});$('#dayDate').textContent=now.toLocaleDateString('en-GB').replace(/\//g,'-');
-const picks=[...D.products].filter(p=>!/Risky/.test(p.export.status)).sort((a,b)=>b.ease-a.ease||a.reg-b.reg);
 const zero=D.ftas.filter(f=>f.level==='all'||f.level==='most');
-function drawHome(){const st=planStats();
- $('#hChips').innerHTML=`<span class="chip">✅ Steps ${st.n}/${st.t}</span><span class="chip">📦 Products ${D.products.length}</span><span class="chip">🌍 0% duty ${zero.length}</span>`;
- $('#hKpis').innerHTML=`<div class="kpi"><small>💱 1 US dollar</small><b style="color:var(--g)">₹${FX.USD.toFixed(2)}</b></div><div class="kpi"><small>🏆 Top pick</small><b style="font-size:19px">${esc(picks[0].name.split('(')[0])}</b></div><div class="kpi"><small>💰 Your budget</small><b style="color:var(--amb)">₹2–10 lakh</b></div>`;
- $('#hPicks').innerHTML=picks.slice(0,4).map(p=>`<div class="row" data-p="${p.id}" style="cursor:pointer"><div class="l"><b>${emo[p.id]||'📦'} ${esc(p.name)}</b><small>${esc(p.capital.split(':')[0])} capital · ${p.perishable?'perishable':'long shelf life'}</small></div>${reg(p.reg)}</div>`).join('');
+const rowP=h=>{const s=SC[h],fy=fySeries(h);return `<div class="row" data-h="${h}" style="cursor:pointer"><div class="l"><b>${EMO[h.slice(0,2)]} ${esc(nameOf(h))}</b><small>HS ${h} · ${usdM(s.last)} FY${fy.length?fy[fy.length-1][0].slice(-5):''} · ${pct(s.gr)}</small></div>${scoreB(s.s)}</div>`};
+function drawHome(){const st=planStats();const best=Object.keys(SC).filter(h=>SC[h].last>=5).sort((a,b)=>SC[b].s-SC[a].s);
+ $('#hChips').innerHTML=`<span class="chip">✅ Steps ${st.n}/${st.t}</span><span class="chip">📦 ${Object.keys(C.items).length} products</span><span class="chip">🌍 0% duty ${zero.length}</span>`;
+ $('#hKpis').innerHTML=`<div class="kpi"><small>💱 1 US dollar</small><b style="color:var(--g)">₹${FX.USD.toFixed(2)}</b></div><div class="kpi"><small>🏆 Top score</small><b style="font-size:18px">${esc(nameOf(best[0]))}</b></div><div class="kpi"><small>💰 Your budget</small><b style="color:var(--amb)">₹2–10 lakh</b></div>`;
+ $('#hBar').innerHTML=Object.keys(BAR).sort((a,b)=>SC[b].s-SC[a].s).map(rowP).join('');
+ $('#hBest').innerHTML=best.slice(0,8).map(rowP).join('');
  $('#hFta').innerHTML=zero.map(f=>`<div class="row"><div class="l"><b>${esc(f.countries)}</b><small>${esc(f.name)} · since ${esc(f.since)}</small></div>${f.level==='all'?'<span class="badge ok">All 0% ✓</span>':'<span class="badge ok">Most 0%</span>'}</div>`).join('')}
 
-/* products */
-let pf='All';const PF=['All','Long shelf life','Fresh','Processed'];
-function drawP(){$('#pFilter').innerHTML=PF.map(t=>`<button data-t="${t}" aria-pressed="${t===pf}">${t}</button>`).join('');
- const l=D.products.filter(p=>pf==='All'||(pf==='Long shelf life'&&!p.perishable)||(pf==='Fresh'&&p.perishable&&p.type==='Farm produce')||(pf==='Processed'&&/Processed/.test(p.type)));
- $('#pList').innerHTML=l.map(p=>`<button class="pc" data-p="${p.id}"><div class="t"><h3>${emo[p.id]||'📦'} ${esc(p.name)}</h3>${exp(p)}</div><p>${esc(p.source)}</p><div class="tags">${reg(p.reg)}<span class="badge grey">${p.perishable?'Perishable':'Long shelf life'}</span><span class="badge info">${esc(p.capital.split(':')[0])} capital</span></div></button>`).join('')}
-$('#pFilter').onclick=e=>{const b=e.target.closest('[data-t]');if(b){pf=b.dataset.t;drawP()}};
+/* ---------- products: search ---------- */
+let pq=store.get('pq',''),pch='Top';
+function drawP(){$('#pq').value=pq;
+ const chips=['Top','Near Barshi',...Object.keys(CH)];
+ $('#pFilter').innerHTML=chips.map(c=>`<button data-c="${c}" aria-pressed="${c===pch}">${CH[c]?EMO[c]+' '+c+' '+CH[c]:c}</button>`).join('');
+ const q=pq.trim().toLowerCase().replace(/\s|\./g,'');let list;
+ if(q){const isNum=/^\d+$/.test(q);list=Object.keys(C.items).filter(h=>isNum?(h.startsWith(q.slice(0,6))&&(q.length<=6||C.items[h][3].some(l=>l[0].startsWith(q)))):(nameOf(h)+' '+C.items[h][3].map(l=>l[1]).join(' ')).toLowerCase().replace(/\s/g,'').includes(q))}
+ else if(pch==='Top')list=Object.keys(SC).filter(h=>SC[h].last>=1);
+ else if(pch==='Near Barshi')list=Object.keys(BAR);
+ else list=Object.keys(C.items).filter(h=>h.startsWith(pch));
+ list.sort((a,b)=>SC[b].s-SC[a].s);const n=list.length;list=list.slice(0,q||pch!=='Top'?200:40);
+ $('#pCount').textContent=q?`${n} match${n===1?'':'es'} for "${pq.trim()}"`:pch==='Top'?`Top 40 by score (of ${Object.keys(C.items).length})`:`${n} products`;
+ $('#pList').innerHTML=list.map(h=>{const s=SC[h],it=C.items[h],pol=polOf(h);return `<button class="pc" data-h="${h}"><div class="t"><h3>${EMO[h.slice(0,2)]} ${esc(nameOf(h))}</h3>${scoreB(s.s)}</div><p>HS ${h} · ${esc(CH[h.slice(0,2)])}${BAR[h]?' · 📍 near Barshi':''}</p><div class="tags"><span class="badge info">${usdM(s.last)} FY25-26</span><span class="badge ${s.gr>=0.03?'ok':s.gr<=-0.03?'bad':'grey'}">${pct(s.gr)}</span>${POLB[pol.st]}${regB(info(h).g.reg)}${NEGEV[h]?'<span class="badge bad">⚠ event</span>':''}</div></button>`}).join('')||'<div class="card"><b>No product found.</b><div class="note">Type a 2–8 digit HSN code (e.g. 0910, 091030) or a name (e.g. turmeric).</div></div>'}
+$('#pq').addEventListener('input',e=>{pq=e.target.value;store.set('pq',pq);drawP()});
+$('#pFilter').onclick=e=>{const b=e.target.closest('[data-c]');if(b){pch=b.dataset.c;pq='';store.set('pq','');drawP()}};
 
-/* detail */
-let P=null,dt='Overview';const DT=['Overview','Countries','How to sell','Rules'];
-function openP(id){P=D.products.find(p=>p.id===id);dt='Overview';drawD();go('detail')}
-function drawD(){const p=P;
- $('#dHead').innerHTML=`<h2>${emo[p.id]||'📦'} ${esc(p.name)} ${exp(p)}</h2><div class="note" style="margin:4px 0 0">HS ${esc(p.hs)} · ${esc(p.note)}</div>${p.edited?`<div class="note" style="margin:6px 0 0">✏️ Edited by ${esc(p.edited.by)} · ${esc(p.edited.at)}</div>`:''}${CL.editor?'<button class="btn line" id="editBtn" style="margin-top:10px">✏️ Edit this product</button>':''}`;
- const eb=$('#editBtn');if(eb)eb.onclick=()=>openEdit(p);
- $('#dTabs').innerHTML=DT.map(t=>`<button data-d="${t}" aria-pressed="${t===dt}">${t}</button>`).join('');let h='';
- if(dt==='Overview')h=`<div class="card"><div class="row"><div class="l"><b>📍 Source near you</b><small>${esc(p.source)}</small></div></div><div class="row"><div class="l"><b>💰 Money needed</b><small>${esc(p.capital)}</small></div></div><div class="row"><div class="l"><b>⏳ Shelf life</b><small>${esc(p.shelf)}</small></div></div><div class="row"><div class="l"><b>🚢 Export status</b><small>${esc(p.export.detail)} <a href="${esc(p.export.src)}" target="_blank" rel="noopener">Source</a></small></div>${exp(p)}</div>${p.mandi.perKg?`<div class="row"><div class="l"><b>🏷 Buying price</b><small>${esc(p.mandi.label)} <a href="${esc(p.mandi.src)}" target="_blank" rel="noopener">Source</a></small></div><span class="v"><b style="color:var(--ink)">₹${p.mandi.perKg}/kg</b></span></div>`:''}</div><button class="btn o" id="toCalc">💰 Check profit for this</button>`;
- if(dt==='Countries')h=`<div class="card" id="dem"><h2>🌍 Top buyers</h2><div class="note">Loading world demand…</div></div>`;
- if(dt==='How to sell')h=`<div class="card"><h2>🏢 Bulk to businesses <span class="badge ok">Start here</span></h2><p style="margin:6px 0 0">${esc(p.b2b)}</p></div><div class="card"><h2>🛒 Online to shoppers</h2><p style="margin:6px 0 0">${esc(p.b2c)}</p></div><div class="card"><h2>🔎 Find buyers</h2><div class="row"><div class="l"><b>APEDA buyer-seller meets</b><small>Ask your APEDA regional office</small></div></div><div class="row"><div class="l"><b>Gulfood, Dubai</b><small>15–19 Mar 2027, largest food fair</small></div></div><div class="row"><div class="l"><b><a href="https://www.indiantradeportal.in/" target="_blank" rel="noopener">Indian Trade Portal</a></b><small>Importer leads by country</small></div></div><div class="row"><div class="l"><b>Indian embassy trade wing</b><small>In your target country</small></div></div><div class="row"><div class="l"><b>Tridge · Alibaba · IndiaMART Export</b><small>Online B2B platforms</small></div></div></div>`;
- if(dt==='Rules')h=`<div class="card"><h2>🇮🇳 In India</h2>${p.india.map(x=>`<div class="row"><div class="l"><b>${esc(x)}</b></div><span class="badge grey">Needed</span></div>`).join('')}</div><div class="card"><h2>🌐 In buyer country ${reg(p.reg)}</h2><p style="margin:6px 0 0">${esc(p.abroad)}</p></div>`;
- $('#dBody').innerHTML=h;if(dt==='Countries')loadDemand(p);const tc=$('#toCalc');if(tc)tc.onclick=()=>{$('#cProd').value=p.id;setBuy();calc();go('calc')}}
+/* ---------- detail ---------- */
+let H=null,dt='Score';const DT=['Score','Growth','Countries','Events','Residue & rules','How to sell'];
+function openP(h){H=h;dt='Score';drawD();go('detail')}
+function ov(h){return (CL.data.products||{})[h]||{}}
+function drawD(){const h=H,{g,b,pol}=info(h),s=SC[h],o=ov(h),it=C.items[h];
+ $('#dHead').innerHTML=`<h2>${EMO[h.slice(0,2)]} ${esc(nameOf(h))} ${POLB[pol.st]}</h2><div class="note" style="margin:4px 0 0">HS ${h} · ${esc(CH[h.slice(0,2)])} · ${esc(g.n)}${b?' · 📍 near Barshi':''}</div>${o.by?`<div class="note" style="margin:6px 0 0">✏️ Edited by ${esc(o.by)} · ${esc(o.at)}</div>`:''}${CL.editor?'<button class="btn line" id="editBtn" style="margin-top:10px">✏️ Edit notes for this product</button>':''}`;
+ const eb=$('#editBtn');if(eb)eb.onclick=()=>openEdit(h);
+ $('#dTabs').innerHTML=DT.map(t=>`<button data-d="${t}" aria-pressed="${t===dt}">${t}</button>`).join('');let x='';
+ if(dt==='Score'){x=`<div class="card"><h2>⭐ Score to start <span class="badge ${s.s>=70?'ok':s.s>=50?'warn':'bad'}">${s.s>=70?'Good start':s.s>=50?'Possible':'Hard'}</span></h2><div style="font-size:52px;font-weight:900;line-height:1;color:${s.s>=70?'var(--g)':s.s>=50?'var(--amb)':'var(--red)'}">${s.s}<span style="font-size:20px;color:var(--mut)"> /100</span></div>${s.parts.map(p=>`<div class="row" style="display:block"><div style="display:flex;justify-content:space-between"><b>${esc(p[0])}</b><b>${Math.round(p[1]*20)}/20</b></div><div class="bar"><i style="width:${p[1]*100}%"></i></div><small class="mut">${esc(p[2])}</small></div>`).join('')}</div>
+  ${(o.note||b)?`<div class="card"><h2>📝 Notes</h2>${b?`<p style="margin:6px 0 0"><b>Near Barshi:</b> ${esc(o.src||b.source)}</p><p style="margin:6px 0 0">${esc(b.note)}</p>`:''}${o.note?`<p style="margin:6px 0 0">${esc(o.note)}</p>`:''}</div>`:''}
+  <button class="alert" data-dg="1"><span>✅ Before you finalise: check the export policy of your 8-digit code on DGFT</span><em>Check ›</em></button>
+  <button class="btn o" id="toCalc">💰 Check profit for this</button>`}
+ if(dt==='Growth'){const fy=fySeries(h),mx=Math.max(...fy.map(f=>f[1]),0.001);
+  x=`<div class="card"><h2>📈 India's exports by financial year</h2><div class="note" style="margin:0 0 8px">TradeStat (Ministry of Commerce), US$${EXTRA?'':' · add FY 2023-24 in Settings for a 3rd year'}</div>${fy.map((f,i)=>{const pr=i?fy[i-1][1]:null,g2=pr>0?f[1]/pr-1:null;return `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between"><b>FY ${esc(f[0])}</b><span><b>${usdM(f[1])}</b> ${g2==null?'':`<span class="badge ${g2>=0?'ok':'bad'}">${pct(g2)}</span>`}</span></div><div class="bar"><i style="width:${f[1]/mx*100}%"></i></div></div>`}).join('')}</div>
+  <div class="card" id="calYears"><h2>🗓 Calendar years (UN Comtrade)</h2><div class="note">Loading…</div></div>
+  <div class="card"><h2>🔢 8-digit lines (ITC-HS)</h2>${it[3].slice().sort((a,b)=>b[3]-a[3]).map(l=>{const g2=l[2]>0?l[3]/l[2]-1:null;return `<div class="row"><div class="l"><b>${esc(l[0])}</b><small>${esc(l[1])}</small></div><span class="v"><b style="color:var(--ink)">${usdM(l[3])}</b><br>${pct(g2)}</span></div>`}).join('')}</div>`}
+ if(dt==='Countries')x=`<div id="ctry"><div class="card"><div class="note">Loading 3 years of country data…</div></div></div>${tsCountryCard(h)}`;
+ if(dt==='Residue & rules'){const eu=euxOf(h);
+  x=`<div class="card"><h2>🚢 India export policy ${POLB[pol.st]}</h2><p style="margin:6px 0 0">${esc(pol.txt)} <a href="${esc(pol.src)}" target="_blank" rel="noopener">Source</a></p>${g.note?`<p style="margin:6px 0 0">${esc(g.note)}</p>`:''}</div>${dgftCard(h)}
+  ${eu?`<button class="alert" style="cursor:default"><span>⚠ EU: ${esc(eu)} (EU Reg. 2019/1793, updated 2026)</span></button>`:''}
+  <div class="card"><h2>🧪 Residue limits ${regB(g.reg)}</h2>
+   <div class="row"><div class="l"><b>EU, Japan, India: 0.01 mg/kg default</b><small>If a pesticide has no specific limit for this product, 0.01 mg/kg applies (Canada and New Zealand use 0.1 mg/kg).</small></div></div>
+   <div class="row"><div class="l"><b>USA: no tolerance = not allowed</b><small>Any residue of a pesticide without a US tolerance for this crop makes the lot violative (40 CFR 180).</small></div></div>
+   ${g.res.map(r=>`<div class="row"><div class="l"><b>${esc(r)}</b></div></div>`).join('')}
+   <p class="note">Look up the exact limit for each pesticide: <a href="https://ec.europa.eu/food/plant/pesticides/eu-pesticides-database/start/screen/mrls" target="_blank" rel="noopener">EU database</a> · <a href="https://www.fao.org/fao-who-codexalimentarius/codex-texts/dbs/pestres/en/" target="_blank" rel="noopener">Codex</a> · <a href="https://www.ecfr.gov/current/title-40/chapter-I/subchapter-E/part-180" target="_blank" rel="noopener">USA</a> · <a href="https://db.ffcr.or.jp/front/" target="_blank" rel="noopener">Japan</a></p></div>
+  <div class="card"><h2>🇮🇳 Registrations in India</h2>${['IEC from DGFT',...g.ag].map(a=>`<div class="row"><div class="l"><b>${esc(a)}</b></div><span class="badge grey">Needed</span></div>`).join('')}</div>`}
+ if(dt==='Events'){const ev=evFor(h),sp=ev.filter(e=>!e.all),gen=ev.filter(e=>e.all);
+  x=sp.length?sp.map(e=>evCard(e.ev,h)).join(''):`<div class="card"><h2>🌍 No event aimed at this product</h2><div class="note" style="margin:0">Nothing in the events list names HS ${h} directly. General events below still apply.</div></div>`;
+  if(gen.length)x+=`<div class="card"><h2>🌐 Affects all exports</h2>${gen.map(e=>`<div class="row"><div class="l"><b>${esc(e.ev.title)}</b><small>${esc(e.imp[2])}</small></div><span class="e ${EFC[e.imp[1]]}" style="font-weight:800;font-size:13px;border-radius:99px;padding:3px 9px">${EFL[e.imp[1]]}</span></div>`).join('')}</div>`}
+ if(dt==='How to sell')x=`<div class="card"><h2>🏢 Bulk to businesses <span class="badge ok">Start here</span></h2><p style="margin:6px 0 0">${esc(o.b2b||(b&&b.b2b)||g.b2b)}</p></div><div class="card"><h2>🛒 Online to shoppers</h2><p style="margin:6px 0 0">${esc(o.b2c||(b&&b.b2c)||g.b2c)}</p></div><div class="card"><h2>🔎 Find buyers</h2><div class="row"><div class="l"><b>Countries tab</b><small>India's current buyers = proven demand; contact importers there first</small></div></div><div class="row"><div class="l"><b>APEDA / Export Promotion Council meets</b><small>Ask your regional office</small></div></div><div class="row"><div class="l"><b>Gulfood, Dubai</b><small>15–19 Mar 2027</small></div></div><div class="row"><div class="l"><b><a href="https://www.indiantradeportal.in/" target="_blank" rel="noopener">Indian Trade Portal</a></b><small>Market info and importer leads</small></div></div><div class="row"><div class="l"><b>Indian embassy trade wing</b><small>In your target country</small></div></div></div>`;
+ $('#dBody').innerHTML=x;
+ const tc=$('#toCalc');if(tc)tc.onclick=()=>{calcFor(h);go('calc')};
+ if(dt==='Countries')loadCountries(h);if(dt==='Growth')loadCal(h);bindTsUpload(h)}
 $('#dTabs').onclick=e=>{const b=e.target.closest('[data-d]');if(b){dt=b.dataset.d;drawD()}};
 
-/* world demand: live UN Comtrade, fallback to built-in */
-const cache={};let liveCT=null;
-async function fetchDemand(hs){const y=$('#year').value,key=$('#key').value.trim(),q=new URLSearchParams({period:y,cmdCode:hs,flowCode:'M',partnerCode:'0'});if(key)q.set('subscription-key',key);
- const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),12000);const r=await fetch('https://comtradeapi.un.org/'+(key?'data/v1/get/C/A/HS?':'public/v1/preview/C/A/HS?')+q,{signal:ctl.signal});clearTimeout(t);if(!r.ok)throw new Error('HTTP '+r.status);
- const j=await r.json(),m=new Map();for(const x of j.data||[]){if(x.customsCode&&x.customsCode!=='C00')continue;if(+x.motCode||+x.partner2Code)continue;const c=+x.reporterCode;if(AGG.has(c)||IND.has(c))continue;const o=m.get(c)||{v:0,kg:0};o.v+=+x.primaryValue||0;o.kg+=+x.netWgt||0;m.set(c,o)}
- const rows=[...m].map(([c,o])=>[c,o.v,o.kg]).sort((a,b)=>b[1]-a[1]).slice(0,15);if(!rows.length)throw new Error('no data');return {rows,year:y,live:true}}
-async function loadDemand(p){const k=p.hs+$('#year').value;let res=cache[k];
- if(!res){try{res=await fetchDemand(p.hs);liveCT=true}catch(e){liveCT=false;const s=D.snap[p.hs];res=s?{rows:s.rows.map(r=>[r[0],r[1]*1e3,r[2]*1e3]).filter(r=>!IND.has(r[0])),year:s.year,live:false}:{rows:[],live:false,why:e.message}}cache[k]=res;drawStatus()}
- const box=$('#dem');if(!box||P!==p)return;
- if(!res.rows.length){box.innerHTML=`<h2>🌍 Top buyers</h2><button class="alert" id="retry"><span>⚠ Live world data didn't load and there's no saved copy for this product yet.</span><em>Retry ›</em></button>`;$('#retry').onclick=()=>{delete cache[k];loadDemand(p)};return}
- box.innerHTML=`<h2>🌍 Top buyers, ${res.year} <span class="badge ${res.live?'ok':'grey'}">${res.live?'● Live':'Saved copy'}</span></h2><div class="note" style="margin:0 0 6px">Yearly imports · price per kg · duty for Indian goods</div>${res.rows.map(r=>`<div class="row"><div class="l"><b>${esc(NM[r[0]]||'Area '+r[0])}</b><small>${r[2]>0?'$'+(r[1]/r[2]).toFixed(2)+'/kg':''}</small></div><span class="v"><b style="color:var(--ink)">${usd(r[1])}</b></span>${duty(r[0])}</div>`).join('')}<p class="note">Start with big buyers marked <b>0%</b>. "0% likely" = deal covers 92–99% of goods; confirm your exact code on <a href="https://www.macmap.org/" target="_blank" rel="noopener">Market Access Map</a>.</p>`}
+/* ---------- world events ---------- */
+const EVT={war:'⚔️',shipping:'🚢',input:'🧪',weather:'🌦️',policy:'📜',ban:'⛔',deal:'🤝',tariff:'💲',demand:'📉',price:'💹',trend:'📈',other:'📰'};
+const EVTN={war:'War',shipping:'Shipping',input:'Farm inputs',weather:'Weather / crop',policy:'Policy',ban:'Ban',deal:'Trade deal',tariff:'Tariff',demand:'Demand',price:'Prices',trend:'Trend',other:'Other'};
+const EFC={'+':'pos','-':'neg','~':'mix'},EFL={'+':'▲ Good','-':'▼ Bad','~':'◆ Watch'};
+const STB={active:'<span class="badge info">Current</span>',watch:'<span class="badge warn">Watch</span>',eased:'<span class="badge ok">Eased</span>'};
+const fmtD=s=>s?s.split('-').reverse().join('-'):'';
+function allEvents(){const cl=CL.data.events||{};const own=Object.entries(cl).filter(([k,v])=>v&&!v.deleted).map(([k,v])=>({...v,id:k,cloud:true}));
+ return [...(D.events||[]),...own].sort((a,b)=>(b.date||'').localeCompare(a.date||''))}
+const HEAD={'1006':'Rice','0803':'Bananas','0806':'Grapes & raisins','0703':'Onions & garlic','0807':'Melons & watermelon','0804':'Mangoes, dates, figs','3102':'Urea / nitrogen fertiliser','31':'Fertilisers','1001':'Wheat','1005':'Maize (corn)','1101':'Wheat flour (atta)','1512':'Sunflower oil','0713':'Pulses','1202':'Groundnuts','2304':'Soybean meal','1701':'Sugar','0904':'Chilli & pepper','0909':'Seed spices (cumin, coriander, fennel)','0901':'Coffee','0902':'Tea','1801':'Cocoa beans','08':'Fresh fruit','10':'Cereals','20':'Fruit & veg preparations','0306':'Shrimps & prawns','0707':'Cucumbers & gherkins','071220':'Dried onion','0409':'Honey','0910':'Ginger, turmeric, other spices','1201':'Soybeans','1511':'Palm oil','1806':'Chocolate'};
+function impName(p){if(p==='*')return 'All products';if(HEAD[p])return HEAD[p];if(p.length>=6&&C.items[p.slice(0,6)])return nameOf(p.slice(0,6));if(CH[p])return CH[p];const k=Object.keys(C.items).find(h=>h.startsWith(p));return k?`HS ${p} · ${CH[p.slice(0,2)]}`:'HS '+p}
+function evFor(h){const out=[];for(const ev of allEvents())for(const imp of ev.impacts||[]){const p=imp[0];if(p==='*'){out.push({ev,imp,all:true});break}if(h.startsWith(p)){out.push({ev,imp,all:false});break}}return out}
+const NEGEV={};function markEv(){for(const k in NEGEV)delete NEGEV[k];for(const ev of allEvents())if(ev.status!=='eased')for(const [p,e] of ev.impacts||[])if(p!=='*'&&e==='-')for(const h in C.items)if(h.startsWith(p))NEGEV[h]=(NEGEV[h]||0)+1}
+function evCard(ev,hl){return `<div class="card ev"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h3>${EVT[ev.type]||'📰'} ${esc(ev.title)}</h3>${STB[ev.status]||''}</div>
+ <div class="meta">${esc(EVTN[ev.type]||'')} · ${esc(ev.region||'')} · ${fmtD(ev.date)}${ev.end?' → '+fmtD(ev.end):''}${ev.cloud?' · ✏️ '+esc(ev.by||''):''}</div>
+ <p style="margin:0 0 6px">${esc(ev.what)}</p>
+ <div style="font-weight:800;font-size:13px;color:var(--mut);margin:8px 0 2px">IMPACT ON INDIAN EXPORTERS</div>
+ ${(ev.impacts||[]).map(([p,e,w])=>{const h6=p.length>=6&&C.items[p.slice(0,6)]?p.slice(0,6):null,me=hl&&(p==='*'||hl.startsWith(p));return `<div class="imp" ${h6&&!hl?`data-h="${h6}" style="cursor:pointer"`:''}><span class="e ${EFC[e]}">${EFL[e]}</span><div style="flex:1;${me?'':''}"><b>${esc(impName(p))}</b>${p!=='*'?` <small class="mut">HS ${esc(p)}</small>`:''}${h6&&!hl?' <small style="color:var(--g)">›</small>':''}<br><small class="mut">${esc(w)}</small></div></div>`}).join('')}
+ ${ev.lesson?`<div class="lesson">💡 <b>What to do:</b> ${esc(ev.lesson)}</div>`:''}
+ ${(ev.src||[]).length?`<p class="note" style="margin:8px 0 0">Sources: ${ev.src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</p>`:''}
+ ${ev.cloud&&CL.editor?`<button class="btn line" data-del="${esc(ev.id)}" style="margin-top:8px;border-color:var(--line);color:var(--red)">Remove this event</button>`:''}</div>`}
+let nf='All';
+function drawNews(){markEv();const all=allEvents();const F=['All','▼ Bad','▲ Good','◆ Watch',...[...new Set(all.map(e=>e.type))].map(t=>EVTN[t]||t)];
+ $('#nFilter').innerHTML=F.map(f=>`<button data-n="${esc(f)}" aria-pressed="${f===nf}">${f.length>2&&!f.startsWith('▼')&&!f.startsWith('▲')&&!f.startsWith('◆')&&f!=='All'?(EVT[Object.keys(EVTN).find(k=>EVTN[k]===f)]||'')+' ':''}${esc(f)}</button>`).join('');
+ const L=all.filter(e=>nf==='All'||(nf==='▼ Bad'&&e.impacts.some(i=>i[1]==='-'))||(nf==='▲ Good'&&e.impacts.some(i=>i[1]==='+'))||(nf==='◆ Watch'&&(e.status==='watch'||e.impacts.some(i=>i[1]==='~')))||EVTN[e.type]===nf);
+ $('#nNote').textContent=`${L.length} event${L.length===1?'':'s'} · checked ${D.eventsUpdated||''}${CL.data.events?' + shared edits':''}. Tap a product to open it.`;
+ $('#nList').innerHTML=L.map(e=>evCard(e)).join('');
+ $('#nAdd').innerHTML=CL.editor?`<div class="card"><h2>➕ Add an event (shared with both editors)</h2>
+  <label class="f">Title<input id="aT" placeholder="e.g. Saudi bans Indian chilli over residues"></label>
+  <div class="g2"><label class="f">Date<input id="aD" type="date"></label><label class="f">Type<select id="aY" class="in">${Object.keys(EVTN).map(k=>`<option value="${k}">${EVT[k]} ${EVTN[k]}</option>`).join('')}</select></label></div>
+  <label class="f">Country / region<input id="aR"></label>
+  <label class="f">What happened<textarea id="aW" class="in" rows="3"></textarea></label>
+  <div class="g2"><label class="f">HS codes (comma, * = all)<input id="aH" placeholder="0904, 091030"></label><label class="f">Effect on Indian exports<select id="aE" class="in"><option value="-">▼ Bad</option><option value="+">▲ Good</option><option value="~">◆ Mixed / watch</option></select></label></div>
+  <label class="f">Why / impact<input id="aI"></label>
+  <label class="f">What to do<input id="aL"></label>
+  <label class="f">Source link<input id="aS" type="url" placeholder="https://"></label>
+  <div class="g2"><label class="f">Status<select id="aU" class="in"><option value="active">Ongoing</option><option value="watch">Watch</option><option value="eased">Eased</option></select></label></div>
+  <p class="note" id="aErr" style="color:var(--red)"></p><button class="btn" id="aSave">💾 Save event</button></div>`:(CL.cfg?'<button class="alert" data-open="set"><span>🔒 Log in as an editor to add events</span><em>Log in ›</em></button>':'');
+ const s=$('#aSave');if(s)s.onclick=async()=>{const v=id=>$('#'+id).value.trim();if(!v('aT')||!v('aW')){$('#aErr').textContent='Add a title and what happened.';return}
+  const codes=v('aH').split(/[,\s]+/).map(c=>c.replace(/[^\d*]/g,'')).filter(Boolean);const ev={date:v('aD')||new Date().toISOString().slice(0,10),type:$('#aY').value,status:$('#aU').value,region:v('aR'),title:v('aT'),what:v('aW'),impacts:(codes.length?codes:['*']).map(c=>[c,$('#aE').value,v('aI')]),lesson:v('aL'),src:v('aS')?[['Source',v('aS')]]:[],by:CL.email};
+  s.disabled=true;const ok=await cloudSave({events:{['u'+Date.now()]:ev}});s.disabled=false;if(!ok)$('#aErr').textContent='Could not save.'};
+ const st=all.filter(e=>e.status!=='eased').length;const h=$('#hNews');if(h)h.textContent=`🌍 ${st} world events affecting exports now`}
+$('#nFilter').onclick=e=>{const b=e.target.closest('[data-n]');if(b){nf=b.dataset.n;drawNews()}};
+$('#nList').onclick=async e=>{const b=e.target.closest('[data-del]');if(b&&confirm('Remove this event for both editors?'))await cloudSave({events:{[b.dataset.del]:{deleted:true}}})};
 
-/* profit */
-const FX0={USD:92.5,AUD:61.3,GBP:121.2,EUR:101.4,AED:25.19};let FX={...FX0},fxLive=false,fxDate='26-11-2026';
-$('#cProd').innerHTML=D.products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
-function setBuy(){const p=D.products.find(x=>x.id===$('#cProd').value);$('#cBuy').value=p.mandi.perKg||'';$('#cBuy').placeholder=p.mandi.perKg?'':'Enter price'}
+/* ---------- DGFT check (copies the code, opens DGFT's export-policy search) ---------- */
+const DGFT='https://www.dgft.gov.in/CP/?opt=itchs-import-export';
+function dgftCard(h){const ls=C.items[h][3].slice().sort((a,b)=>b[3]-a[3]);
+ return `<div class="card" id="dgftCard"><h2>🔍 Check on DGFT before you finalise</h2><div class="note" style="margin:0 0 8px">Tap a code: it is copied and DGFT opens. There, under <b>ITC(HS) based Export Policy</b> tap <b>View</b>, paste the code, and read <b>Policy</b> and <b>Policy condition</b>.</div>${ls.map(l=>`<div class="row"><div class="l"><b>${esc(l[0])}</b><small>${esc(l[1])}</small></div><a class="badge info" href="${DGFT}" target="_blank" rel="noopener" data-copy="${esc(l[0])}" style="text-decoration:none;white-space:nowrap">Check ›</a></div>`).join('')}<p class="note" id="copyMsg"></p></div>`}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-copy]');if(a){const c=a.dataset.copy;try{navigator.clipboard.writeText(c)}catch(err){}const m=$('#copyMsg');if(m)m.textContent=`Copied ${c}. Paste it in DGFT's search.`;return}
+ if(e.target.closest('[data-dg]')){dt='Residue & rules';drawD();setTimeout(()=>{const c=$('#dgftCard');if(c)c.scrollIntoView({behavior:'smooth'})},50)}});
+
+/* ---------- 3-year country data ---------- */
+const TC={},LIVE={};let META=null;
+function ghRaw(p){const host=location.hostname;if(!host.endsWith('github.io'))return null;const owner=host.split('.')[0],repo=location.pathname.split('/').filter(Boolean)[0]||'';return `https://raw.githubusercontent.com/${owner}/${repo}/main/${p}`}
+async function getJSON(p){const u=[ghRaw(p),p].filter(Boolean);for(const x of u){try{const r=await fetch(x,{cache:'no-cache'});if(r.ok)return await r.json()}catch(e){}}return null}
+let NAMES_OK=false;async function chData(ch){if(TC[ch]!==undefined)return TC[ch];if(!META)META=await getJSON('trade/meta.json');if(!NAMES_OK){NAMES_OK=true;const n=await getJSON('trade/names.json');if(n)for(const k in n)if(!NM[+k]||NM[+k].startsWith('Area'))NM[+k]=n[k]}TC[ch]=await getJSON(`trade/ch${ch}.json`);return TC[ch]}
+async function liveCT(h){if(LIVE[h])return LIVE[h];const key=$('#key').value.trim(),y=now.getFullYear(),yrs=[y-3,y-2,y-1],out={imp:{},exp:{},wld:{},live:true};
+ const f=async q=>{const p=new URLSearchParams(q);if(key)p.set('subscription-key',key);const r=await fetch('https://comtradeapi.un.org/'+(key?'data/v1/get/C/A/HS?':'public/v1/preview/C/A/HS?')+p,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw new Error('HTTP '+r.status);return (await r.json()).data||[]};
+ for(const yr of yrs){try{const a=await f({period:yr,cmdCode:h,flowCode:'M',partnerCode:'0'});const m=[];for(const x of a){if(x.customsCode&&x.customsCode!=='C00')continue;if(+x.motCode||+x.partner2Code)continue;const c=+x.reporterCode;if(AGG.has(c)||IND.has(c)||!(x.primaryValue>0))continue;m.push([c,x.primaryValue/1e3,(x.netWgt||0)/1e3])}if(m.length)out.imp[yr]=m.sort((p,q)=>q[1]-p[1]).slice(0,20);
+  const e2=await f({reporterCode:'699',period:yr,cmdCode:h,flowCode:'X'});const n=[];for(const x of e2){if(x.customsCode&&x.customsCode!=='C00')continue;if(+x.motCode||+x.partner2Code)continue;const c=+x.partnerCode;if(c===0){out.wld[yr]=x.primaryValue/1e3;continue}if(AGG.has(c)||!(x.primaryValue>0))continue;n.push([c,x.primaryValue/1e3,(x.netWgt||0)/1e3])}if(n.length)out.exp[yr]=n.sort((p,q)=>q[1]-p[1]).slice(0,20)}catch(err){out.err=err.message;break}}
+ if(!Object.keys(out.imp).length&&!Object.keys(out.exp).length){const s=D.snap&&D.snap[h];if(s){out.imp={[s.year]:s.rows.map(r=>[r[0],r[1],r[2]])};out.live=false;out.snap=true}}
+ LIVE[h]=out;return out}
+async function tradeFor(h){const d=await chData(h.slice(0,2));if(d&&d[h]&&(Object.keys(d[h].imp).length||Object.keys(d[h].exp).length))return {...d[h],src:'auto',updated:META&&META.updated};return await liveCT(h)}
+function table(title,rows3,years,note){if(!years.length)return `<div class="card"><h2>${title}</h2><div class="note">No data reported for this code.</div></div>`;
+ const last=years[years.length-1],map={};years.forEach(y=>(rows3[y]||[]).forEach(r=>{(map[r[0]]=map[r[0]]||{})[y]=r[1];if(y===last)map[r[0]].kg=r[2]}));
+ const order=Object.keys(map).sort((a,b)=>(map[b][last]||0)-(map[a][last]||0)).slice(0,10);
+ return `<div class="card"><h2>${title}</h2><div class="note" style="margin:0 0 6px">${note}</div>${order.map(c=>{const m=map[c],v=years.map(y=>m[y]),a=v[0],z=v[v.length-1],tr=a>0&&z>0?Math.pow(z/a,1/(years.length-1))-1:null;
+  return `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(NM[c]||'Area '+c)}</b><span style="display:flex;gap:6px">${tr==null?'':`<span class="badge ${tr>=0.03?'ok':tr<=-0.03?'bad':'grey'}">${pct(tr)}/yr</span>`}${duty(c)}</span></div><div style="display:grid;grid-template-columns:repeat(${years.length},1fr);gap:6px;margin-top:6px">${years.map((y,i)=>`<div style="background:var(--bg);border-radius:10px;padding:6px 8px"><small class="mut">${y}</small><br><b>${v[i]!=null?usdK(v[i]):'–'}</b></div>`).join('')}</div></div>`}).join('')}</div>`}
+async function loadCountries(h){const d=await tradeFor(h);const box=$('#ctry');if(!box||H!==h)return;
+ const yrs=o=>Object.keys(o||{}).sort().slice(-3);const yi=yrs(d.imp),ye=yrs(d.exp);
+ const src=d.src==='auto'?`<span class="badge ok">● Auto-updated ${esc(d.updated||'')}</span>`:d.live&&(yi.length||ye.length)?'<span class="badge ok">● Live</span>':d.snap?'<span class="badge grey">Saved copy (1 year)</span>':'<span class="badge bad">Not loaded</span>';
+ const latest=[...yi,...ye].sort().pop();
+ box.innerHTML=`<div class="card"><h2>🌍 Country data ${src}</h2><div class="note" style="margin:0">UN Comtrade, latest 3 years available${latest?` (newest: ${latest})`:''}. Full-year ${now.getFullYear()} figures are published by countries during ${now.getFullYear()+1}; the app switches to them automatically.</div>${!yi.length&&!ye.length?`<button class="alert" id="retry"><span>⚠ Country data didn't load (${esc(d.err||'no data yet')}). Set up the weekly auto-update (see README) or add a free Comtrade key in Settings.</span><em>Retry ›</em></button>`:''}</div>
+  ${table('🇮🇳 India\'s top buyers',d.exp,ye,'India\'s exports by destination · US$ per year · duty for Indian goods')}
+  ${table('🌐 World\'s top buyers',d.imp,yi,'Imports from all countries · US$ per year · duty for Indian goods')}`;
+ const r=$('#retry');if(r)r.onclick=()=>{delete LIVE[h];delete TC[h.slice(0,2)];loadCountries(h)}}
+async function loadCal(h){const d=await tradeFor(h);const box=$('#calYears');if(!box||H!==h)return;const ys=Object.keys(d.wld||{}).sort().slice(-3);
+ if(!ys.length){box.innerHTML='<h2>🗓 Calendar years (UN Comtrade)</h2><div class="note">Not loaded yet. Set up the weekly auto-update (see README).</div>';return}
+ const mx=Math.max(...ys.map(y=>d.wld[y]));const cg=ys.length>1&&d.wld[ys[0]]>0?Math.pow(d.wld[ys[ys.length-1]]/d.wld[ys[0]],1/(ys.length-1))-1:null;
+ box.innerHTML=`<h2>🗓 Calendar years (UN Comtrade) ${cg==null?'':`<span class="badge ${cg>=0?'ok':'bad'}">${pct(cg)}/yr</span>`}</h2>${ys.map(y=>`<div class="row" style="display:block"><div style="display:flex;justify-content:space-between"><b>${y}</b><b>${usdK(d.wld[y])}</b></div><div class="bar"><i style="width:${d.wld[y]/mx*100}%"></i></div></div>`).join('')}`}
+
+/* ---------- TradeStat uploads (Excel) ---------- */
+const loadXLSX=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('Could not load the Excel reader (internet?)'));document.head.appendChild(s)});
+async function readSheet(f){await loadXLSX();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true})}
+function yearCols(row){return row.map((c,i)=>/\d{4}\s*-\s*\d{4}/.test(String(c??''))?[i,String(c).replace(/\s/g,'').replace(/(\d{4})-\d\d(\d\d)/,'$1-$2')]:null).filter(Boolean)}
+$('#tsYear').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m=$('#tsMsg');m.textContent='Reading…';
+ try{const rows=await readSheet(f);const hi=rows.findIndex(r=>r&&r.some(c=>/^hs\s*code$/i.test(String(c??'').trim())));if(hi<0)throw new Error('Not a TradeStat commodity-wise file.');
+  const hc=rows[hi].findIndex(c=>/^hs\s*code$/i.test(String(c??'').trim())),yc=yearCols(rows[hi]);const ex=EXTRA||{years:[],rows:{}};
+  for(const r of rows.slice(hi+1)){const k=String(r[hc]??'').replace(/\D/g,'').padStart(8,'0');if(k.length!==8||+k.slice(0,2)>24)continue;for(const [i,y] of yc){if(C.meta.years.includes(y))continue;(ex.rows[k]=ex.rows[k]||{})[y]=+r[i]||0;if(!ex.years.includes(y))ex.years.push(y)}}
+  if(!ex.years.length)throw new Error('No new financial years found in this file.');EXTRA=ex;store.set('tsExtra',ex);if(CL.editor)cloudSave({tsExtra:ex});
+  for(const h in C.items)SC[h]=score(h);m.textContent=`Added FY ${ex.years.join(', ')}.`;drawAll()}catch(err){m.textContent=err.message}};
+function tsCountryCard(h){const t=(CL.data.tsCountry||{})[h]||store.get('tsc.'+h,null);
+ let x=`<div class="card"><h2>📄 India's buyers, latest FY (TradeStat)</h2>`;
+ if(t){const ys=t.years;x+=`<div class="note" style="margin:0 0 6px">From your TradeStat country-wise file · US$ million</div>${t.rows.slice(0,15).map(r=>`<div class="row"><div class="l"><b>${esc(r[0])}</b><small>${ys.map((y,i)=>`FY ${esc(y)}: ${r[i+1]==null?'–':'$'+(+r[i+1]).toFixed(2)+'M'}`).join(' · ')}</small></div></div>`).join('')}`}
+ else x+=`<div class="note" style="margin:0 0 8px">For FY 2025-26 by country, download TradeStat → Export → Commodity-wise all countries for HS ${h}, then add the file here.</div>`;
+ return x+`<label class="btn line" style="text-align:center;cursor:pointer">📥 Add TradeStat country file<input type="file" id="tsCty" accept=".xlsx,.xls,.csv" hidden></label><div class="note" id="tsCtyMsg"></div></div>`}
+function bindTsUpload(h){const i=$('#tsCty');if(!i)return;i.onchange=async e=>{const f=e.target.files[0];if(!f)return;const m=$('#tsCtyMsg');m.textContent='Reading…';
+ try{const rows=await readSheet(f);const hi=rows.findIndex(r=>r&&r.some(c=>/country/i.test(String(c??''))));if(hi<0)throw new Error('No "Country" column found.');
+  const cc=rows[hi].findIndex(c=>/country/i.test(String(c??''))),yc=yearCols(rows[hi]);if(!yc.length)throw new Error('No year columns found.');
+  const out=rows.slice(hi+1).filter(r=>r[cc]&&!/total/i.test(String(r[cc]))).map(r=>[String(r[cc]).trim(),...yc.map(([i])=>r[i]==null||r[i]===''?null:+r[i])]).sort((a,b)=>(b[b.length-1]||0)-(a[a.length-1]||0));
+  const t={years:yc.map(c=>c[1]),rows:out.slice(0,40)};store.set('tsc.'+h,t);if(CL.editor)await cloudSave({tsCountry:{[h]:t}});m.textContent='Added.';drawD()}catch(err){m.textContent=err.message}}}
+
+/* ---------- profit ---------- */
+const FX0={USD:92.5,AUD:61.3,GBP:121.2,EUR:101.4,AED:25.19};let FX={...FX0},fxLive=false,fxDate='26-11-2026',cH=store.get('cH','091030');
+function calcFor(h){cH=h;store.set('cH',h);const b=BAR[h],o=ov(h);$('#cBuy').value=o.buy||(b&&b.mandi.perKg)||'';calc()}
 async function loadFX(){for(const u of ['https://api.frankfurter.dev/v1/latest?base=INR&symbols=USD,AUD,GBP,EUR','https://api.frankfurter.app/latest?from=INR&to=USD,AUD,GBP,EUR']){try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json(),n={};for(const c of ['USD','AUD','GBP','EUR'])if(j.rates&&j.rates[c])n[c]=1/j.rates[c];if(n.USD){n.AED=n.USD/3.6725;FX={...FX0,...n};fxLive=true;fxDate=String(j.date).split('-').reverse().join('-');break}}catch(e){}}calc();drawHome();drawStatus()}
 function calc(){const n=id=>+$('#'+id).value||0,q=Math.max(1,n('cQty')),c=$('#cCur').value,rate=FX[c];
+ $('#cName').innerHTML=`<b>${EMO[cH.slice(0,2)]} ${esc(nameOf(cH))}</b><small>HS ${cH} · change it from any product page</small>`;
  const cost=(n('cBuy')+n('cPack')+n('cFrt'))*q+n('cFix'),rev=n('cSell')*rate*q,pr=rev-cost,mg=rev>0?pr/rev:0,be=cost/q/rate,ok=n('cBuy')>0;
- $('#cKpis').innerHTML=`<div class="kpi"><small>📈 Profit on ${q.toLocaleString('en-IN')} kg</small><b style="color:${pr>=0?'var(--g)':'var(--red)'}">${ok?inr(pr):'–'}</b></div><div class="kpi"><small>🎯 Margin</small><b style="color:${mg>=.15?'var(--g)':mg>=0?'var(--amb)':'var(--red)'}">${ok?(mg*100).toFixed(0)+'%':'–'}</b></div><div class="kpi"><small>⚖️ Break-even price</small><b style="color:var(--blue)">${ok?c+' '+be.toFixed(2):'–'}</b></div><div class="kpi"><small>🧾 Total cost</small><b style="color:var(--amb)">${ok?inr(cost):'–'}</b></div>`;
+ $('#cKpis').innerHTML=`<div class="kpi"><small>📈 Profit on ${q.toLocaleString('en-IN')} kg</small><b style="color:${pr>=0?'var(--g)':'var(--red)'}">${ok?inr(pr):'–'}</b></div><div class="kpi"><small>🎯 Margin</small><b style="color:${mg>=.15?'var(--g)':mg>=0?'var(--amb)':'var(--red)'}">${ok?(mg*100).toFixed(0)+'%':'–'}</b></div><div class="kpi"><small>⚖️ Break-even</small><b style="color:var(--blue)">${ok?c+' '+be.toFixed(2):'–'}</b></div><div class="kpi"><small>🧾 Total cost</small><b style="color:var(--amb)">${ok?inr(cost):'–'}</b></div>`;
  $('#fxNote').textContent=`1 ${c} = ₹${rate.toFixed(2)} · ${fxLive?'live rate '+fxDate:'saved rate '+fxDate}. Import duty abroad is usually paid by the buyer.`}
-$('#cProd').onchange=()=>{setBuy();calc()};for(const id of ['cBuy','cQty','cPack','cFrt','cFix','cSell','cCur'])$('#'+id).addEventListener('input',calc);
+for(const id of ['cBuy','cQty','cPack','cFrt','cFix','cSell','cCur'])$('#'+id).addEventListener('input',calc);
 
-/* rules */
-const RT=['Trade deals','0% duty items','Free to export','Least regulated'];let rt=RT[0];
+/* ---------- rules & deals ---------- */
+const RT=['Trade deals','0% duty items','Free to export','Least regulated'];
 const lvl={all:'<span class="badge ok">All 0% ✓</span>',most:'<span class="badge ok">Most 0%</span>',part:'<span class="badge warn">Partial</span>',pending:'<span class="badge grey">Not yet</span>',extra:'<span class="badge bad">No deal</span>'};
-function drawR(){$('#rTabs').innerHTML=RT.map(t=>`<button data-r="${t}" aria-pressed="${t===rt}">${t}</button>`).join('');let h='';
- if(rt==='Trade deals')h=`<div class="card"><h2>🤝 India's trade agreements</h2>${D.ftas.map(f=>`<div class="row"><div class="l"><b>${esc(f.countries)}</b><small>${esc(f.name)} · ${esc(f.since)}<br>${esc(f.cover)}</small></div>${lvl[f.level]}</div>`).join('')}</div>`;
- if(rt==='0% duty items')h=`<div class="card"><h2>🟢 Your products at 0% duty</h2><div class="note" style="margin:0 0 6px">✓ = 0% for every product · ✓* = 0% very likely, check your exact code</div>${D.products.map(p=>`<div class="row"><div class="l"><b>${emo[p.id]||'📦'} ${esc(p.name)}</b><div class="tags">${zero.map(f=>`<span class="badge ok">${esc(f.countries.split(',')[0])} ${f.level==='all'?'✓':'✓*'}</span>`).join('')}</div></div></div>`).join('')}</div>`;
- if(rt==='Free to export')h=`<div class="card"><h2>🚢 India's export rules</h2>${D.products.map(p=>`<div class="row"><div class="l"><b>${emo[p.id]||'📦'} ${esc(p.name)}</b><small>${esc(p.export.detail)} <a href="${esc(p.export.src)}" target="_blank" rel="noopener">Source</a></small></div>${exp(p)}</div>`).join('')}</div><div class="alert" style="cursor:default"><span>⚠ ${esc(D.avoid)}</span></div>`;
- if(rt==='Least regulated')h=`<div class="card"><h2>📋 Fewest rules first</h2>${[...D.products].sort((a,b)=>a.reg-b.reg||b.ease-a.ease).map(p=>`<div class="row"><div class="l"><b>${emo[p.id]||'📦'} ${esc(p.name)}</b><small>India: ${p.india.map(esc).join(', ')}<br>Abroad: ${esc(p.abroad)}</small></div>${reg(p.reg)}</div>`).join('')}</div>`;
- h+=`<p class="note">Sources: ${D.sources.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}. Checked ${esc(D.updated.split('-').reverse().join('-'))}.</p>`;$('#rBody').innerHTML=h}
+function drawR(){$('#rTabs').innerHTML=RT.map(t=>`<button data-r="${t}" aria-pressed="${t===rt}">${t}</button>`).join('');let x='';const all=Object.keys(C.items);
+ if(rt==='Trade deals')x=`<div class="card"><h2>🤝 India's trade agreements</h2>${D.ftas.map(f=>`<div class="row"><div class="l"><b>${esc(f.countries)}</b><small>${esc(f.name)} · ${esc(f.since)}<br>${esc(f.cover)}</small></div>${lvl[f.level]}</div>`).join('')}</div>`;
+ if(rt==='0% duty items')x=`<div class="card"><h2>🟢 0% duty for Indian agri & food</h2>${zero.map(f=>`<div class="row"><div class="l"><b>${esc(f.countries)}</b><small>${f.level==='all'?`All ${all.length} products in this app enter at 0%.`:`${esc(f.cover)}: most of the ${all.length} products are 0%; a few sensitive lines (often dairy, sugar, some meat) may be excluded.`}</small></div>${f.level==='all'?'<span class="badge ok">All ✓</span>':'<span class="badge ok">Most</span>'}</div>`).join('')}<p class="note">Check your exact HS line on <a href="https://www.macmap.org/" target="_blank" rel="noopener">ITC Market Access Map</a> (choose India as exporter).</p></div>`;
+ if(rt==='Free to export'){const by={};for(const h of all){const p=polOf(h);(by[p.st]=by[p.st]||[]).push(h)}
+  x=`<div class="kpis">${['free','check','volatile','restricted','prohibited'].filter(k=>by[k]).map(k=>`<div class="kpi"><small>${POLB[k]}</small><b>${by[k].length}</b></div>`).join('')}</div>`+
+  `<div class="card"><h2>⚠ Not simply free</h2>${POL.map(([pre,st,txt,src])=>`<div class="row"><div class="l"><b>HS ${pre.join(', ')}</b><small>${esc(txt)} <a href="${esc(src)}" target="_blank" rel="noopener">Source</a></small></div>${POLB[st]}</div>`).join('')}</div><div class="card"><h2>✅ Everything else</h2><p style="margin:6px 0 0">The other ${by.free?by.free.length:0} agri & food codes are normally "Free" to export. Always confirm your 8-digit line on the <a href="https://www.dgft.gov.in/CP/?opt=itchs-import-export" target="_blank" rel="noopener">DGFT ITC-HS schedule</a> before a contract.</p></div>`}
+ if(rt==='Least regulated'){const gs={};for(const h of all){const k=grpKey(h);(gs[k]=gs[k]||[]).push(h)}
+  x=`<div class="card"><h2>📋 Product groups, fewest rules first</h2>${Object.keys(gs).sort((a,b)=>G[a].reg-G[b].reg||(G[a].per-G[b].per)).map(k=>{const top=gs[k].sort((a,b)=>SC[b].s-SC[a].s).slice(0,3);return `<div class="row"><div class="l"><b>${esc(G[k].n)} (${gs[k].length})</b><small>${G[k].per?'Perishable':'Long shelf life'} · ${G[k].cap} capital · e.g. ${top.map(h=>esc(nameOf(h))).join(', ')}</small></div>${regB(G[k].reg)}</div>`}).join('')}</div>`}
+ x+=`<p class="note">Sources: ${D.sources.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')} · <a href="https://eur-lex.europa.eu/eli/reg_impl/2019/1793/eng" target="_blank" rel="noopener">EU Reg. 2019/1793 (2026)</a> · <a href="https://food.ec.europa.eu/plants/pesticides/maximum-residue-levels/qas-pesticides_sk" target="_blank" rel="noopener">EU MRL rules</a>.</p>`;$('#rBody').innerHTML=x}
 $('#rTabs').onclick=e=>{const b=e.target.closest('[data-r]');if(b){rt=b.dataset.r;drawR()}};
 
-/* plan */
-const PLAN=[['🪪 Get set up',['Apply for IEC on the DGFT website','Open a current account in your business name','Get FSSAI licence (needed for food exports)','Get APEDA RCMC registration']],['📦 Pick your product',['Shortlist 2 products from the Products tab','Visit 3 local suppliers (dal mills, processors, farmers)','Collect 1 kg samples of each']],['🧪 Test the market',['Get a lab report for your samples','Make a 1-page price sheet in USD','Send samples to 10 importers in 2 countries with 0% duty','Follow up after 2 weeks']],['🚢 First order',['Agree a small trial order with advance payment','Book freight through a freight forwarder','Get phytosanitary certificate and certificate of origin','Ship and track payment']]];
+/* ---------- plan ---------- */
+const PLAN=[['🪪 Get set up',['Apply for IEC on the DGFT website','Open a current account in your business name','Get FSSAI licence (needed for food exports)','Register with APEDA / the right Board (RCMC)']],['📦 Pick your product',['Shortlist 2 products by score','Visit 3 local suppliers and get prices','Collect 1 kg samples of each']],['🧪 Test the market',['Get a lab report (residues, aflatoxin, microbes)','Make a 1-page price sheet in USD','Send samples to 10 importers in 2 countries with 0% duty','Follow up after 2 weeks']],['🚢 First order',['Agree a small trial order with advance payment','Book freight through a freight forwarder','Get phytosanitary certificate and certificate of origin','Ship and track payment']]];
 let done=store.get('done',{});
 function planStats(){let n=0,t=0;PLAN.forEach(([,it],i)=>it.forEach((x,j)=>{t++;if(done[i+'-'+j])n++}));return {n,t}}
 function drawPlan(){const st=planStats();
- $('#plan').innerHTML=PLAN.map(([h,it],i)=>{const d=it.filter((x,j)=>done[i+'-'+j]).length;return `<div class="card"><h2>${esc(h)} <span class="badge ${d===it.length?'ok':'grey'}">${d}/${it.length}${d===it.length?' ✓':''}</span></h2>${it.map((x,j)=>{const k=i+'-'+j;return `<label class="chk ${done[k]?'done':''}"><input type="checkbox" data-k="${k}" ${done[k]?'checked':''} ${CL.cfg&&!CL.editor?'disabled':''}><span>${esc(x)}</span></label>`}).join('')}</div>`}).join('');
- $('#pBar').style.width=Math.round(st.n/st.t*100)+'%';$('#pBadge').textContent=`${st.n}/${st.t}`;if(CL.cfg&&!CL.editor)$('#plan').insertAdjacentHTML('afterbegin','<button class="alert" data-open="set"><span>🔒 View only: log in as an editor to tick steps</span><em>Log in ›</em></button>');drawHome()}
+ $('#plan').innerHTML=(CL.cfg&&!CL.editor?'<button class="alert" data-open="set"><span>🔒 View only: log in as an editor to tick steps</span><em>Log in ›</em></button>':'')+PLAN.map(([h,it],i)=>{const d=it.filter((x,j)=>done[i+'-'+j]).length;return `<div class="card"><h2>${esc(h)} <span class="badge ${d===it.length?'ok':'grey'}">${d}/${it.length}${d===it.length?' ✓':''}</span></h2>${it.map((x,j)=>{const k=i+'-'+j;return `<label class="chk ${done[k]?'done':''}"><input type="checkbox" data-k="${k}" ${done[k]?'checked':''} ${CL.cfg&&!CL.editor?'disabled':''}><span>${esc(x)}</span></label>`}).join('')}</div>`}).join('');
+ $('#pBar').style.width=Math.round(st.n/st.t*100)+'%';$('#pBadge').textContent=`${st.n}/${st.t}`;drawHome()}
 $('#plan').onchange=e=>{const k=e.target.dataset.k;if(!k)return;done[k]=e.target.checked;store.set('done',done);drawPlan();if(CL.editor)cloudSave({done})};
 $('#reset').onclick=()=>{if(CL.cfg&&!CL.editor)return;if(!confirm('Clear all ticks?'))return;done={};store.set('done',done);drawPlan();if(CL.editor)cloudSave({done})};
 
-/* status + settings */
-function drawStatus(){const live=fxLive||liveCT;$('#status').textContent=CL.editor?'☁️ ✓ Synced':CL.cfg&&CL.ready?'👁 View only':live?'☁️ ✓ Live':'☁️ Saved data';
- $('#foot').innerHTML=`${CL.editor?'✓ Synced · '+esc(CL.email):CL.ready?'✓ Cloud data · view only':'✓ Saved on this phone'} · ${CL.lastAt?'edited '+esc(CL.lastAt):'data '+esc(D.updated.split('-').reverse().join('-'))} · ${VER}<button id="refresh">🔄 Refresh</button>`;$('#refresh').onclick=()=>location.reload();
- $('#setNote').textContent=`Exchange rate: ${fxLive?'live':'saved'}. World demand: ${liveCT===null?'not loaded yet':liveCT?'live':'saved copy'}.`}
-$('#status').onclick=()=>$('#sheet').hidden=false;$('#closeSet').onclick=()=>$('#sheet').hidden=true;$('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').hidden=true};
-for(const id of ['key','year']){const el=$('#'+id),v=store.get(id,null);if(v!=null)el.value=v;el.onchange=()=>{store.set(id,el.value);if(P&&dt==='Countries')loadDemand(P)}}
-
-
-/* ================= CLOUD: Firebase Auth + Firestore (same approach as Vineyard Manager) =================
-   Anyone can view. Only the 2 emails allowed in your Firestore rules can save. */
-const BASE=JSON.parse(JSON.stringify(D.products));
-const CL={cfg:store.get('fbcfg',null),fb:null,user:null,email:'',editor:false,ready:false,data:{},lastAt:'',unsub:null};
+/* ---------- cloud (Firebase Auth + Firestore, same approach as Vineyard Manager) ---------- */
+const CL={cfg:store.get('fbcfg',null),fb:null,user:null,email:'',editor:false,ready:false,data:{},lastAt:''};
 const SDK='https://www.gstatic.com/firebasejs/10.14.1/';
 function parseCfg(txt){const o={};for(const k of ['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId']){const m=new RegExp(k+String.raw`\s*[:=]\s*["']([^"']+)["']`).exec(txt);if(m)o[k]=m[1]}return o.apiKey&&o.projectId&&o.appId?o:null}
-function applyCloud(){const ov=(CL.data.products)||{};D.products=BASE.map(b=>{const o=ov[b.id];if(!o)return JSON.parse(JSON.stringify(b));const p=JSON.parse(JSON.stringify(b));
-  if(o.buy!=null)p.mandi.perKg=+o.buy;if(o.buyLbl)p.mandi.label=o.buyLbl;if(o.stat)p.export.status=o.stat;if(o.det)p.export.detail=o.det;if(o.src)p.source=o.src;if(o.b2b)p.b2b=o.b2b;if(o.b2c)p.b2c=o.b2c;if(o.note)p.note=o.note;if(o.by)p.edited={by:o.by,at:o.at};return p});
- if(CL.data.done)done=CL.data.done;CL.lastAt=CL.data.at||'';
- if(P)P=D.products.find(x=>x.id===P.id);drawP();drawR();drawPlan();if(view==='detail'&&P)drawD();drawStatus();drawCloud()}
+function applyCloud(){if(CL.data.done)done=CL.data.done;if(CL.data.tsExtra){EXTRA=CL.data.tsExtra;for(const h in C.items)SC[h]=score(h)}CL.lastAt=CL.data.at||'';drawAll()}
 async function cloudStart(){if(!CL.cfg)return drawCloud();try{
   const [app,auth,fs]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js'),import(SDK+'firebase-firestore.js')]);
   const a=app.getApps().length?app.getApp():app.initializeApp(CL.cfg);CL.fb={app,auth,fs,a,au:auth.getAuth(a),db:fs.getFirestore(a)};
-  const ref=fs.doc(CL.fb.db,'export','shared');
-  CL.unsub=fs.onSnapshot(ref,s=>{CL.ready=true;CL.data=s.exists()?s.data():{};applyCloud()},err=>{CL.ready=false;CL.err=err.code;drawCloud();drawStatus()});
-  auth.onAuthStateChanged(CL.fb.au,u=>{CL.user=u;CL.email=u?u.email:'';CL.editor=false;if(u)checkEditor();drawCloud();drawStatus();drawPlan();if(view==='detail'&&P)drawD()});
+  fs.onSnapshot(fs.doc(CL.fb.db,'export','shared'),s=>{CL.ready=true;CL.data=s.exists()?s.data():{};applyCloud()},err=>{CL.ready=false;CL.err=err.code;drawCloud();drawStatus()});
+  auth.onAuthStateChanged(CL.fb.au,u=>{CL.user=u;CL.email=u?u.email:'';CL.editor=false;if(u)checkEditor();drawCloud();drawStatus();drawPlan();if(view==='detail')drawD()});
  }catch(e){CL.err='Could not load Firebase (internet?)';drawCloud()}}
-async function checkEditor(){/* a harmless write proves this login is one of the allowed editors */
- try{const {fs}=CL.fb;await fs.setDoc(fs.doc(CL.fb.db,'export','shared'),{seen:{[CL.email.replace(/\./g,'_')]:new Date().toISOString()}},{merge:true});CL.editor=true;CL.err=''}
+async function checkEditor(){try{const {fs}=CL.fb;await fs.setDoc(fs.doc(CL.fb.db,'export','shared'),{seen:{[CL.email.replace(/\./g,'_')]:new Date().toISOString()}},{merge:true});CL.editor=true;CL.err=''}
  catch(e){CL.editor=false;CL.err=e.code==='permission-denied'?'This email is not allowed to edit. Ask the owner to add it to the Firestore rules.':e.code}
- drawCloud();drawStatus();drawPlan();if(view==='detail'&&P)drawD()}
-async function cloudSave(obj){if(!CL.editor)return false;try{const {fs}=CL.fb;await fs.setDoc(fs.doc(CL.fb.db,'export','shared'),{...obj,by:CL.email,at:new Date().toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'})},{merge:true});return true}catch(e){alertBox(e.code==='permission-denied'?'Not allowed to edit.':e.message);return false}}
-function alertBox(m){$('#eErr').textContent=m}
+ drawCloud();drawStatus();drawPlan();if(view==='detail')drawD()}
+async function cloudSave(obj){if(!CL.editor)return false;try{const {fs}=CL.fb;await fs.setDoc(fs.doc(CL.fb.db,'export','shared'),{...obj,by:CL.email,at:new Date().toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'})},{merge:true});return true}catch(e){$('#eErr').textContent=e.code==='permission-denied'?'Not allowed to edit.':e.message;return false}}
 function drawCloud(){const box=$('#cloudBox');
- $('#cloudInfo').textContent=!CL.cfg?'Off. Paste the firebaseConfig from your Firebase project (you can use the same project as Vineyard Manager).':CL.editor?`✓ Logged in as ${CL.email}. You can edit.`:CL.user?`Logged in as ${CL.email}.`:CL.ready?'Connected. Viewing shared data. Log in to edit.':'Connecting…';
+ $('#cloudInfo').textContent=!CL.cfg?'Off. Paste the firebaseConfig from your Firebase project (same project as Vineyard Manager is fine).':CL.editor?`✓ Logged in as ${CL.email}. You can edit.`:CL.user?`Logged in as ${CL.email}.`:CL.ready?'Connected. Viewing shared data. Log in to edit.':'Connecting…';
  if(!CL.cfg){box.innerHTML=`<label class="f">firebaseConfig<textarea id="fbCfg" rows="6" style="width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10px;font-size:13px" placeholder='const firebaseConfig = { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." };'></textarea></label><button class="btn" id="fbSaveCfg">Save and connect</button>`;
   $('#fbSaveCfg').onclick=()=>{const c=parseCfg($('#fbCfg').value);if(!c){$('#cloudInfo').textContent='Could not read it. Copy the whole firebaseConfig block.';return}CL.cfg=c;store.set('fbcfg',c);cloudStart();drawCloud()};return}
  box.innerHTML=(CL.err?`<div class="alert" style="cursor:default"><span>⚠ ${esc(CL.err)}</span></div>`:'')+(CL.user?`<button class="btn line" id="fbOut">Log out</button>`:`<label class="f">Email<input id="fbEmail" type="email" autocomplete="username"></label><label class="f">Password<input id="fbPass" type="password" autocomplete="current-password"></label><button class="btn" id="fbIn">🔐 Log in to edit</button>`)+`<button class="btn line" id="fbReset" style="border-color:var(--line);color:var(--mut)">Remove Firebase from this phone</button>`;
  const i=$('#fbIn');if(i)i.onclick=async()=>{try{await CL.fb.auth.signInWithEmailAndPassword(CL.fb.au,$('#fbEmail').value.trim(),$('#fbPass').value)}catch(e){CL.err={'auth/invalid-credential':'Wrong email or password.','auth/network-request-failed':'No internet.','auth/operation-not-allowed':'Turn on Email/Password sign-in in Firebase.'}[e.code]||e.code;drawCloud()}};
  const o=$('#fbOut');if(o)o.onclick=async()=>{await CL.fb.auth.signOut(CL.fb.au)};
  $('#fbReset').onclick=()=>{if(!confirm('Remove Firebase settings from this phone?'))return;store.set('fbcfg',null);location.reload()}}
-function openEdit(p){const b=p;$('#eTitle').textContent='✏️ '+b.name;$('#eBuy').value=b.mandi.perKg||'';$('#eBuyLbl').value=b.mandi.label||'';$('#eStat').value=b.export.status;if($('#eStat').value!==b.export.status){$('#eStat').insertAdjacentHTML('afterbegin',`<option>${esc(b.export.status)}</option>`);$('#eStat').value=b.export.status}
- $('#eDet').value=b.export.detail;$('#eSrc').value=b.source;$('#eB2b').value=b.b2b;$('#eB2c').value=b.b2c;$('#eNote').value=b.note;$('#eErr').textContent='';$('#edit').hidden=false}
+function openEdit(h){const b=BAR[h],o=ov(h);$('#eTitle').textContent='✏️ '+nameOf(h);$('#eBuy').value=o.buy||(b&&b.mandi.perKg)||'';$('#eSrc').value=o.src||(b&&b.source)||'';$('#eB2b').value=o.b2b||'';$('#eB2c').value=o.b2c||'';$('#eNote').value=o.note||'';$('#eErr').textContent='';$('#edit').hidden=false}
 $('#eCancel').onclick=()=>$('#edit').hidden=true;
-$('#eSave').onclick=async()=>{const id=P.id,at=new Date().toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'});
- const o={buy:+$('#eBuy').value||0,buyLbl:$('#eBuyLbl').value.trim(),stat:$('#eStat').value,det:$('#eDet').value.trim(),src:$('#eSrc').value.trim(),b2b:$('#eB2b').value.trim(),b2c:$('#eB2c').value.trim(),note:$('#eNote').value.trim(),by:CL.email,at};
- $('#eSave').disabled=true;const ok=await cloudSave({products:{[id]:o}});$('#eSave').disabled=false;if(ok)$('#edit').hidden=true};
+$('#eSave').onclick=async()=>{const at=new Date().toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'});
+ const o={buy:+$('#eBuy').value||0,src:$('#eSrc').value.trim(),b2b:$('#eB2b').value.trim(),b2c:$('#eB2c').value.trim(),note:$('#eNote').value.trim(),by:CL.email,at};
+ $('#eSave').disabled=true;const ok=await cloudSave({products:{[H]:o}});$('#eSave').disabled=false;if(ok)$('#edit').hidden=true};
 
-drawP();drawR();setBuy();drawPlan();calc();drawStatus();loadFX();cloudStart();
-const h=location.hash.slice(1);go(TABS.some(t=>t[0]===h)?h:'home');
+/* ---------- status & settings ---------- */
+function drawStatus(){const live=fxLive;$('#status').textContent=CL.editor?'☁️ ✓ Synced':CL.cfg&&CL.ready?'👁 View only':live?'☁️ ✓ Live':'☁️ Saved data';
+ $('#foot').innerHTML=`${CL.editor?'✓ Synced · '+esc(CL.email):CL.ready?'✓ Cloud data · view only':'✓ Saved on this phone'} · ${CL.lastAt?'edited '+esc(CL.lastAt):'FY data '+esc(C.meta.years.join(', '))} · ${VER}<button id="refresh">🔄 Refresh</button>`;$('#refresh').onclick=()=>location.reload();
+ $('#setNote').textContent=`Exchange rate: ${fxLive?'live':'saved'}. Country data: ${META?'auto-updated '+META.updated+' ('+META.years.join(', ')+')':'loads when you open a product'}.${EXTRA?' Extra FY: '+EXTRA.years.join(', ')+'.':''}`}
+$('#status').onclick=()=>$('#sheet').hidden=false;$('#closeSet').onclick=()=>$('#sheet').hidden=true;$('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').hidden=true};
+{const el=$('#key'),v=store.get('key',null);if(v!=null)el.value=v;el.onchange=()=>{store.set('key',el.value);for(const k in LIVE)delete LIVE[k]}}
+function drawAll(){markEv();drawNews();drawP();drawR();drawPlan();calc();drawStatus();if(view==='detail'&&H)drawD()}
+
+drawAll();loadFX();cloudStart();getJSON('trade/meta.json').then(m=>{META=m;drawStatus()});
+const hh=location.hash.slice(1);go(TABS.some(t=>t[0]===hh)?hh:'home');
 })();
+
 </script>
 </body></html>
