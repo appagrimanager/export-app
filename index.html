@@ -107,6 +107,7 @@ textarea.in,select.in{width:100%;border:1.5px solid var(--line);border-radius:14
  </section>
 
  <section id="v-prod" hidden>
+  <select id="pDrop" style="width:100%;min-height:50px;margin-top:10px;padding:0 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-size:15px;font-weight:600"><option value="">📋 Pick from list of all items (HSN · name)</option></select>
   <input class="search" id="pq" type="search" inputmode="search" placeholder="Type HSN code or name, e.g. 091030 or turmeric" autocomplete="off">
   <div class="hscroll" id="pFilter"></div>
   <p class="note" id="pCount"></p>
@@ -128,7 +129,7 @@ textarea.in,select.in{width:100%;border:1.5px solid var(--line);border-radius:14
  </section>
 
  <section id="v-calc" hidden>
-  <div class="card"><div class="row" style="border:0;padding:0"><div class="l" id="cName"></div></div></div>
+  <div class="card"><div class="row" style="border:0;padding:0"><div class="l" id="cName"></div></div><select id="cDrop" style="width:100%;min-height:50px;margin-top:10px;padding:0 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-size:15px;font-weight:600"><option value="">Change product…</option></select></div>
   <div class="kpis" id="cKpis"></div>
   <div class="card">
    <h2>💰 Your numbers</h2>
@@ -193,7 +194,7 @@ textarea.in,select.in{width:100%;border:1.5px solid var(--line);border-radius:14
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('mes.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mes.'+k,JSON.stringify(v))}catch(e){}}};
-const VER='v4.7';
+const VER='v4.8';
 let D,C,DG=null;try{DG=await fetch('dgft.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null)}catch(e){}
 try{[D,C]=await Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>r.json()),fetch('catalog.json',{cache:'no-cache'}).then(r=>r.json())])}
 catch(e){document.body.insertAdjacentHTML('beforeend','<div class="wrap"><div class="alert">Could not load data.json / catalog.json. Upload both files to GitHub.</div></div>');return}
@@ -324,6 +325,12 @@ function drawHome(){const st=planStats();const best=Object.keys(SC).filter(h=>SC
  $('#hBar').innerHTML=Object.keys(BAR).sort((a,b)=>SC[b].s-SC[a].s).map(rowP).join('');
  $('#hBest').innerHTML=best.slice(0,8).map(rowP).join('');
  $('#hFta').innerHTML=zero.map(f=>`<div class="row"><div class="l"><b>${esc(f.countries)}</b><small>${esc(f.name)} · since ${esc(f.since)}</small></div>${f.level==='all'?'<span class="badge ok">All 0% ✓</span>':'<span class="badge ok">Most 0%</span>'}</div>`).join('')}
+
+/* ---------- dropdowns: all items with HSN ---------- */
+function dropHTML(){return Object.keys(CH).map(c=>{const hs=Object.keys(C.items).filter(h=>h.startsWith(c)).sort();return hs.length?`<optgroup label="${c} · ${esc(CH[c])}">${hs.map(h=>`<option value="${h}">${h} · ${esc(nameOf(h))}</option>`).join('')}</optgroup>`:''}).join('')}
+{const o=dropHTML();$('#pDrop').insertAdjacentHTML('beforeend',o);$('#cDrop').insertAdjacentHTML('beforeend',o)}
+$('#pDrop').onchange=e=>{const h=e.target.value;if(h){openP(h);e.target.value=''}};
+$('#cDrop').onchange=e=>{const h=e.target.value;if(h){calcFor(h);e.target.value=''}};
 
 /* ---------- products: search ---------- */
 let pq=store.get('pq',''),pch='Top';
