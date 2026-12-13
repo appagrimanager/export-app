@@ -194,7 +194,7 @@ textarea.in,select.in{width:100%;border:1.5px solid var(--line);border-radius:14
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('mes.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mes.'+k,JSON.stringify(v))}catch(e){}}};
-const VER='v4.8';
+const VER='v4.9';
 let D,C,DG=null;try{DG=await fetch('dgft.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null)}catch(e){}
 try{[D,C]=await Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>r.json()),fetch('catalog.json',{cache:'no-cache'}).then(r=>r.json())])}
 catch(e){document.body.insertAdjacentHTML('beforeend','<div class="wrap"><div class="alert">Could not load data.json / catalog.json. Upload both files to GitHub.</div></div>');return}
@@ -372,7 +372,7 @@ function drawD(){const h=H,{g,b,pol}=info(h),s=SC[h],o=ov(h),it=C.items[h];
      return gr.map(g=>`<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div>${g.items.map(([c,ds])=>`<div><b>${esc(c)}</b> <small class="mut">${esc(ds)}</small></div>`).join('')}</div><span class="badge ${g.p==='Free'?'ok':g.p==='?'?'grey':'bad'}">${esc(g.p)}</span></div>${g.cd?`<div class="lesson" style="margin-top:6px">📋 <b>Condition:</b> ${esc(g.cd)}${/[.)]$/.test(g.cd)?'':' …'}${g.nt?` <span class="mut">(Notif. ${esc(g.nt)})</span>`:''}</div>`:''}</div>`).join('')})()}
    ${C.items[h][3].some(l=>!DG.codes[l[0]])?`<p class="note">Some 8-digit codes here are not in the DGFT files (codes renamed in 2026, or chapter not added). Check them on DGFT.</p>`:''}
    ${cht?`<details style="margin-top:10px"><summary style="font-weight:800;cursor:pointer">Chapter ${h.slice(0,2)} policy conditions (DGFT)</summary><p class="note" style="white-space:normal">${esc(cht)}</p></details>`:''}
-   <p class="note">${pol.official?esc(DG.source)+'. ':''}Long conditions may be shortened (…): read the full text on DGFT. Policies change by notification: confirm before a contract.</p></div>${dgftCard(h)}
+   <p class="note">${pol.official?esc(DG.source)+'. ':''}Long conditions may be shortened (…): read the full text on DGFT. Policies change by notification: confirm before a contract.</p></div>${dgftCard(h)}${itpCard(h)}
   ${eu?`<button class="alert" style="cursor:default"><span>⚠ EU: ${esc(eu)} (EU Reg. 2019/1793, updated 2026)</span></button>`:''}
   <div class="card"><h2>🧪 Residue limits ${regB(g.reg)}</h2>
    <div class="row"><div class="l"><b>EU, Japan, India: 0.01 mg/kg default</b><small>If a pesticide has no specific limit for this product, 0.01 mg/kg applies (Canada and New Zealand use 0.1 mg/kg).</small></div></div>
@@ -442,9 +442,13 @@ function dgftCard(h){const ls=C.items[h][3].slice().sort((a,b)=>b[3]-a[3]);
  ${ls.map(l=>`<div class="row"><div class="l"><b style="font-size:19px;letter-spacing:.5px">${esc(l[0])}</b><small>${esc(l[1])}</small></div><button class="badge info" data-copy="${esc(l[0])}" style="border:0;white-space:nowrap;font-size:14px;padding:8px 14px">📋 Copy</button></div>`).join('')}<p class="note" id="copyMsg"></p></div>`}
 function copyText(c){try{if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(c).then(()=>true,()=>fb())}catch(e){}return Promise.resolve(fb());
  function fb(){try{const ta=document.createElement('textarea');ta.value=c;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,99);const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}}}
-document.addEventListener('click',e=>{const a=e.target.closest('[data-copy]');if(a){const c=a.dataset.copy;copyText(c).then(ok=>{const m=$('#copyMsg');if(m)m.innerHTML=ok?`✅ Copied <b>${esc(c)}</b>. Now tap <b>Open DGFT</b> and paste it.`:`Could not copy. Type <b>${esc(c)}</b> on DGFT.`;a.textContent=ok?'✅ Copied':'📋 Copy'});return}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-copy]');if(a){const c=a.dataset.copy;copyText(c).then(ok=>{const m=$('#copyMsg2')&&a.closest('.card').querySelector('#copyMsg2')?$('#copyMsg2'):$('#copyMsg');if(m)m.innerHTML=ok?`✅ Copied <b>${esc(c)}</b>. Now open the site and paste it.`:`Could not copy. Type <b>${esc(c)}</b> on DGFT.`;a.textContent=ok?'✅ Copied':'📋 Copy'});return}
  if(e.target.closest('[data-dg]')){dt='Residue & rules';drawD();setTimeout(()=>{const c=$('#dgftCard');if(c)c.scrollIntoView({behavior:'smooth'})},50)}});
 
+function itpCard(h){return `<div class="card"><h2>🇮🇳 Indian Trade Portal</h2>
+ <div class="note" style="margin:0 0 8px">Duty in the buyer's country (normal and FTA rate), SPS/TBT rules, RoDTEP and GST. <b>1.</b> Tap <b>Copy ${h}</b>. <b>2.</b> Tap <b>Open portal</b>. <b>3.</b> Paste in <b>ITC-HS Code</b>, tap <b>Find</b>, pick the line and the country.</div>
+ <div style="display:flex;gap:8px"><button class="btn line" data-copy="${h}" style="flex:1;margin:0">📋 Copy ${h}</button><a class="btn" href="https://www.indiantradeportal.in/" target="_blank" rel="noopener" style="flex:1;margin:0;text-align:center;text-decoration:none">🌐 Open portal</a></div>
+ <p class="note" id="copyMsg2"></p></div>`}
 /* ---------- 3-year country data ---------- */
 const TC={},LIVE={};let META=null;
 function ghRaw(p){const host=location.hostname;if(!host.endsWith('github.io'))return null;const owner=host.split('.')[0],repo=location.pathname.split('/').filter(Boolean)[0]||'';return `https://raw.githubusercontent.com/${owner}/${repo}/main/${p}`}
