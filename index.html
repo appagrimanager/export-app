@@ -128,6 +128,18 @@ textarea.in,select.in{width:100%;border:1.5px solid var(--line);border-radius:14
   <div id="nAdd"></div>
  </section>
 
+ <section id="v-buyers" hidden>
+  <div class="kpis" id="bKpis"></div>
+  <input class="search" id="bq" type="search" placeholder="Search company, country, product…" autocomplete="off">
+  <div class="hscroll" id="bFilter"></div>
+  <div id="bAddTop"></div>
+  <div id="bList"></div>
+  <div id="bDir"></div>
+  <button class="btn line" id="bCsv" style="margin:8px 0 8px">⬇️ Download list (Excel / CSV)</button>
+  <label class="btn line" id="bImpL" style="display:block;text-align:center;cursor:pointer;margin:0 0 20px">⬆️ Import buyers (CSV file)<input type="file" id="bImp" accept=".csv,text/csv" hidden></label>
+  <p class="note" id="bImpMsg"></p>
+ </section>
+
  <section id="v-calc" hidden>
   <div class="card"><div class="row" style="border:0;padding:0"><div class="l" id="cName"></div></div><select id="cDrop" style="width:100%;min-height:50px;margin-top:10px;padding:0 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-size:15px;font-weight:600"><option value="">Change product…</option></select></div>
   <div class="kpis" id="cKpis"></div>
@@ -176,6 +188,24 @@ textarea.in,select.in{width:100%;border:1.5px solid var(--line);border-radius:14
  </div>
 </div></div>
 
+<div class="sheet" id="bEdit" hidden><div class="in">
+ <div class="card" style="margin-top:0"><h2 id="bTitle">➕ Add buyer</h2>
+  <label class="f">Company name *<input id="bCo" ></label>
+  <div class="g2"><label class="f">Country *<input id="bCountry" ></label><label class="f">City / State<input id="bCity" ></label></div>
+  <label class="f">Product<select id="bHs" class="in"></select></label>
+  <div class="g2"><label class="f">Contact person<input id="bPerson" ></label><label class="f">Phone / WhatsApp<input id="bPhone" type="tel"></label></div>
+  <div class="g2"><label class="f">Email<input id="bEmail" type="email"></label><label class="f">Website<input id="bWeb" type="url"></label></div>
+  <label class="f">Address<input id="bAddr" ></label>
+  <div class="g2"><label class="f">Quantity they buy (e.g. 20 t/month)<input id="bQty" ></label><label class="f">Price / quote (e.g. $1.80/kg FOB)<input id="bPrice" ></label></div>
+  <div class="g2"><label class="f">Status<select id="bStatus" class="in"></select></label><label class="f">Where found (Trade Map, LinkedIn…)<input id="bSrc" ></label></div>
+  <label class="f">Notes<textarea id="bNotes" class="in" rows="3"></textarea></label>
+  <p class="note" id="bErr" style="color:var(--red)"></p>
+  <button class="btn" id="bSave">💾 Save buyer</button>
+  <button class="btn line" id="bDel" style="border-color:var(--line);color:var(--red)">Delete</button>
+  <button class="btn line" id="bCancel">Cancel</button>
+ </div>
+</div></div>
+
 <div class="sheet" id="edit" hidden><div class="in">
  <div class="card" style="margin-top:0"><h2 id="eTitle">✏️ Edit</h2>
   <label class="f">Your buying price ₹/kg<input id="eBuy" type="number" inputmode="decimal" min="0"></label>
@@ -194,8 +224,9 @@ textarea.in,select.in{width:100%;border:1.5px solid var(--line);border-radius:14
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('mes.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mes.'+k,JSON.stringify(v))}catch(e){}}};
-const VER='v4.9';
-let D,C,DG=null;try{DG=await fetch('dgft.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null)}catch(e){}
+const VER='v5.2';
+let D,C,DG=null,BD={items:[]};try{DG=await fetch('dgft.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null)}catch(e){}
+try{const r=await fetch('buyers.json',{cache:'no-cache'});if(r.ok)BD=await r.json()}catch(e){}
 try{[D,C]=await Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>r.json()),fetch('catalog.json',{cache:'no-cache'}).then(r=>r.json())])}
 catch(e){document.body.insertAdjacentHTML('beforeend','<div class="wrap"><div class="alert">Could not load data.json / catalog.json. Upload both files to GitHub.</div></div>');return}
 
@@ -308,7 +339,7 @@ const scoreB=s=>s>=70?`<span class="badge ok">${s} · Good start</span>`:s>=50?`
 const SC={};for(const h in C.items)SC[h]=score(h);
 
 /* ---------- tabs / navigation ---------- */
-const TABS=[['home','Today'],['prod','Products'],['news','World events'],['calc','Profit'],['rules','Rules & deals'],['plan','My plan']];
+const TABS=[['home','Today'],['prod','Products'],['news','World events'],['buyers','My buyers'],['calc','Profit'],['rules','Rules & deals'],['plan','My plan']];
 let view='home',rt='Trade deals';
 function drawTabs(){$('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-go="${k}" aria-pressed="${k===view||(view==='detail'&&k==='prod')}">${l}</button>`).join('')}
 function go(v,sub){view=v;for(const s of $$('section'))s.hidden=s.id!=='v-'+v;drawTabs();if(sub&&v==='rules'){rt=sub;drawR()}
@@ -349,7 +380,7 @@ $('#pq').addEventListener('input',e=>{pq=e.target.value;store.set('pq',pq);drawP
 $('#pFilter').onclick=e=>{const b=e.target.closest('[data-c]');if(b){pch=b.dataset.c;pq='';store.set('pq','');drawP()}};
 
 /* ---------- detail ---------- */
-let H=null,dt='Score';const DT=['Score','Growth','Countries','Events','Residue & rules','How to sell'];
+let H=null,dt='Score';const DT=['Score','Growth','Countries','Buyers','Events','Residue & rules','How to sell'];
 function openP(h){H=h;dt='Score';drawD();go('detail')}
 function ov(h){return (CL.data.products||{})[h]||{}}
 function drawD(){const h=H,{g,b,pol}=info(h),s=SC[h],o=ov(h),it=C.items[h];
@@ -383,10 +414,11 @@ function drawD(){const h=H,{g,b,pol}=info(h),s=SC[h],o=ov(h),it=C.items[h];
  if(dt==='Events'){const ev=evFor(h),sp=ev.filter(e=>!e.all),gen=ev.filter(e=>e.all);
   x=sp.length?sp.map(e=>evCard(e.ev,h)).join(''):`<div class="card"><h2>🌍 No event aimed at this product</h2><div class="note" style="margin:0">Nothing in the events list names HS ${h} directly. General events below still apply.</div></div>`;
   if(gen.length)x+=`<div class="card"><h2>🌐 Affects all exports</h2>${gen.map(e=>`<div class="row"><div class="l"><b>${esc(e.ev.title)}</b><small>${esc(e.imp[2])}</small></div><span class="e ${EFC[e.imp[1]]}" style="font-weight:800;font-size:13px;border-radius:99px;padding:3px 9px">${EFL[e.imp[1]]}</span></div>`).join('')}</div>`}
+ if(dt==='Buyers')x=`<div id="findBox"><div class="card"><div class="note">Loading top buyer countries…</div></div></div>${dirCards(h)}${buyerCards(h)}`;
  if(dt==='How to sell')x=`<div class="card"><h2>🏢 Bulk to businesses <span class="badge ok">Start here</span></h2><p style="margin:6px 0 0">${esc(o.b2b||(b&&b.b2b)||g.b2b)}</p></div><div class="card"><h2>🛒 Online to shoppers</h2><p style="margin:6px 0 0">${esc(o.b2c||(b&&b.b2c)||g.b2c)}</p></div><div class="card"><h2>🔎 Find buyers</h2><div class="row"><div class="l"><b>Countries tab</b><small>India's current buyers = proven demand; contact importers there first</small></div></div><div class="row"><div class="l"><b>APEDA / Export Promotion Council meets</b><small>Ask your regional office</small></div></div><div class="row"><div class="l"><b>Gulfood, Dubai</b><small>15–19 Mar 2027</small></div></div><div class="row"><div class="l"><b><a href="https://www.indiantradeportal.in/" target="_blank" rel="noopener">Indian Trade Portal</a></b><small>Market info and importer leads</small></div></div><div class="row"><div class="l"><b>Indian embassy trade wing</b><small>In your target country</small></div></div></div>`;
  $('#dBody').innerHTML=x;
  const tc=$('#toCalc');if(tc)tc.onclick=()=>{calcFor(h);go('calc')};
- if(dt==='Countries')loadCountries(h);if(dt==='Growth')loadCal(h);bindTsUpload(h)}
+ if(dt==='Countries')loadCountries(h);if(dt==='Buyers')loadFind(h);if(dt==='Growth')loadCal(h);bindTsUpload(h)}
 $('#dTabs').onclick=e=>{const b=e.target.closest('[data-d]');if(b){dt=b.dataset.d;drawD()}};
 
 /* ---------- world events ---------- */
@@ -449,6 +481,84 @@ function itpCard(h){return `<div class="card"><h2>🇮🇳 Indian Trade Portal</
  <div class="note" style="margin:0 0 8px">Duty in the buyer's country (normal and FTA rate), SPS/TBT rules, RoDTEP and GST. <b>1.</b> Tap <b>Copy ${h}</b>. <b>2.</b> Tap <b>Open portal</b>. <b>3.</b> Paste in <b>ITC-HS Code</b>, tap <b>Find</b>, pick the line and the country.</div>
  <div style="display:flex;gap:8px"><button class="btn line" data-copy="${h}" style="flex:1;margin:0">📋 Copy ${h}</button><a class="btn" href="https://www.indiantradeportal.in/" target="_blank" rel="noopener" style="flex:1;margin:0;text-align:center;text-decoration:none">🌐 Open portal</a></div>
  <p class="note" id="copyMsg2"></p></div>`}
+/* ---------- buyers (shared list in Firestore: export/shared.buyers) ---------- */
+const BST=[['new','🆕 New','grey'],['contacted','📨 Contacted','info'],['sample','📦 Sample sent','warn'],['nego','🤝 Negotiating','warn'],['order','✅ Order','ok'],['no','✖ Not interested','bad']];
+const bst=k=>BST.find(s=>s[0]===k)||BST[0];
+function allBuyers(){const b=CL.data.buyers||{};return Object.entries(b).filter(([k,v])=>v&&!v.deleted&&v.co).map(([k,v])=>({...v,id:k})).sort((a,b)=>(b.ts||0)-(a.ts||0))}
+function buyerRow(b,showProd=true){const s=bst(b.status);const wa=b.phone?String(b.phone).replace(/[^\d+]/g,''):'';
+ return `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><b>${esc(b.co)}</b><br><small class="mut">${esc([b.city,b.country].filter(Boolean).join(', '))}${showProd&&b.hs?' · '+esc(b.hs)+' '+esc(nameOf(b.hs)):''}</small></div><span class="badge ${s[2]}" style="white-space:nowrap">${s[1]}</span></div>
+ ${(b.qty||b.price)?`<small>${b.qty?'📦 '+esc(b.qty):''}${b.qty&&b.price?' · ':''}${b.price?'💲 '+esc(b.price):''}</small><br>`:''}
+ ${b.person?`<small>👤 ${esc(b.person)}</small><br>`:''}
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${b.phone?`<a class="badge info" href="tel:${esc(wa)}">📞 Call</a><a class="badge ok" href="https://wa.me/${esc(wa.replace('+',''))}" target="_blank" rel="noopener">WhatsApp</a>`:''}${b.email?`<a class="badge info" href="mailto:${esc(b.email)}">✉️ Email</a>`:''}${b.web?`<a class="badge grey" href="${esc(/^https?:/.test(b.web)?b.web:'https://'+b.web)}" target="_blank" rel="noopener">🌐 Website</a>`:''}${CL.editor?`<button class="badge grey" data-bedit="${esc(b.id)}" style="border:0">✏️ Edit</button>`:''}</div>
+ ${b.notes?`<small class="mut">📝 ${esc(b.notes)}</small>`:''}</div>`}
+/* researched buyer directory (buyers.json) */
+const BDI=(BD.items||[]).map((d,i)=>({...d,i}));
+const savedKey=()=>new Set(allBuyers().map(b=>(b.co+'|'+b.country+'|'+(b.hs||'')).toLowerCase()));
+function dirRow(d,showProd,saved){const wa=d.phone?String(d.phone).replace(/[^\d+]/g,''):'';const isS=saved.has((d.co+'|'+d.country+'|'+d.hs).toLowerCase());
+ return `<div class="row" style="display:block"><b>${esc(d.co)}</b><br><small class="mut">${esc([d.city,d.country].filter(Boolean).join(', '))}${showProd?' · '+esc(d.hs)+' '+esc(nameOf(d.hs)):''}</small>
+ ${d.notes?`<br><small>${esc(d.notes)}</small>`:''}${d.addr?`<br><small class="mut">📍 ${esc(d.addr)}</small>`:''}
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${d.phone?`<a class="badge info" href="tel:${esc(wa)}">📞 ${esc(d.phone)}</a>`:''}${d.email?`<a class="badge info" href="mailto:${esc(d.email)}">✉️ Email</a>`:''}${d.web?`<a class="badge grey" href="https://${esc(d.web.replace(/^https?:\/\//,''))}" target="_blank" rel="noopener">🌐 Website</a>`:''}<a class="badge grey" href="https://www.google.com/search?q=${encodeURIComponent(d.co+' '+d.country)}" target="_blank" rel="noopener">🔎 Look up</a>${isS?'<span class="badge ok">✓ In My buyers</span>':(CL.editor?`<button class="badge ok" data-dsave="${d.i}" style="border:0">➕ Save to My buyers</button>`:'')}</div>
+ <small class="mut">Source: ${esc(d.src||'')}</small></div>`}
+function dirGroup(L,by,showProd,openFirst){const saved=savedKey();const g={};for(const d of L)(g[by(d)]=g[by(d)]||[]).push(d);
+ return Object.entries(g).map(([k,v],n)=>`<details${openFirst&&n===0?' open':''} style="margin:6px 0"><summary style="cursor:pointer;font-weight:700;padding:6px 0">${esc(k)} <span class="badge grey">${v.length}</span></summary>${v.map(d=>dirRow(d,showProd,saved)).join('')}</details>`).join('')}
+function dirCards(h){const L=BDI.filter(d=>d.hs===h);if(!L.length)return '';
+ return `<div class="card"><h2>📚 Researched buyers <span class="badge grey">${L.length}</span></h2><div class="note" style="margin:0 0 6px">Importers found in public directories (${esc(BD.updated||'')}). Check each one before sending samples. Tap a country to open.</div>${dirGroup(L,d=>d.country,false,true)}</div>`}
+function drawDir(){const q=bq.trim().toLowerCase();const L=BDI.filter(d=>!q||[d.co,d.country,d.city,d.hs,nameOf(d.hs),d.notes].join(' ').toLowerCase().includes(q));
+ $('#bDir').innerHTML=BDI.length?`<div class="card"><h2>📚 Researched buyer directory <span class="badge grey">${L.length}</span></h2><div class="note" style="margin:0 0 6px">${BDI.length} importers for 10 products, from public directories (${esc(BD.updated||'')}). Tap a product to open; save the ones you contact.</div>${dirGroup(L,d=>d.hs+' · '+nameOf(d.hs),false,false)}</div>`:''}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-dsave]');if(!b)return;const d=BDI[+b.dataset.dsave];if(!d||!CL.editor)return;b.disabled=true;b.textContent='Saving…';
+ const ok=await cloudSave({buyers:{['b'+Date.now()]:{co:d.co,country:d.country,city:d.city||'',addr:d.addr||'',hs:d.hs,person:'',phone:d.phone||'',email:d.email||'',web:d.web||'',qty:'',price:'',status:'new',src:d.src||'',notes:d.notes||'',ts:Date.now(),upd:Date.now(),by:CL.email}}});
+ if(ok){b.outerHTML='<span class="badge ok">✓ In My buyers</span>'}else{b.disabled=false;b.textContent='Could not save'}});
+function buyerCards(h){const L=allBuyers().filter(b=>b.hs===h);
+ return `<div class="card"><h2>📒 My buyers for this product <span class="badge grey">${L.length}</span></h2>${L.map(b=>buyerRow(b,false)).join('')||'<div class="note" style="margin:0">No buyers saved yet. Use the search links above, then save each importer you find.</div>'}
+ ${CL.editor?`<button class="btn" data-badd="${h}" style="margin-top:10px">➕ Add buyer for ${esc(h)}</button>`:(CL.user?'<p class="note">View only.</p>':'')}</div>`}
+const FALLBACK_C=[784,840,826,36,682,554];
+async function loadFind(h){const box=$('#findBox');let cs=[];
+ try{const d=await tradeFor(h);const ys=Object.keys(d.exp||{}).sort();const y=ys[ys.length-1];if(y)cs=d.exp[y].slice(0,6).map(r=>r[0]);if(cs.length<4){const yi=Object.keys(d.imp||{}).sort().pop();if(yi)for(const r of d.imp[yi])if(cs.length<6&&!cs.includes(r[0]))cs.push(r[0])}}catch(e){}
+ if(!cs.length)cs=FALLBACK_C;if(H!==h||!$('#findBox'))return;
+ const nm=nameOf(h).replace(/\(.*?\)/g,'').replace(/n\.e\.s\.?/i,'').trim();
+ const g=q=>'https://www.google.com/search?q='+encodeURIComponent(q),li=q=>'https://www.linkedin.com/search/results/companies/?keywords='+encodeURIComponent(q);
+ box.innerHTML=`<div class="card"><h2>🔎 Find buyers</h2><div class="note" style="margin:0 0 6px">Countries that buy most of this from India (UN Comtrade). Tap to search for importers there.</div>
+ ${cs.map(c=>{const n=NM[c]||('Area '+c);return `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(n)}</b>${duty(c)}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><a class="badge info" href="${g(nm+' importer '+n)}" target="_blank" rel="noopener">Google</a><a class="badge info" href="${g(nm+' wholesale distributor '+n+' India')}" target="_blank" rel="noopener">Distributors</a><a class="badge info" href="${li(nm+' import '+n)}" target="_blank" rel="noopener">LinkedIn</a></div></div>`}).join('')}
+ <div class="row" style="display:block"><b>Databases</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><a class="badge grey" href="https://www.trademap.org/" target="_blank" rel="noopener">Trade Map (companies)</a><a class="badge grey" href="https://www.importyeti.com/" target="_blank" rel="noopener">ImportYeti (USA)</a><a class="badge grey" href="https://agriexchange.apeda.gov.in/" target="_blank" rel="noopener">APEDA</a><a class="badge grey" href="https://www.volza.com/" target="_blank" rel="noopener">Volza</a></div></div>
+ <p class="note">Tip: search HS ${esc(h)} on Trade Map → Companies; check a US company's shipments on ImportYeti.</p></div>`}
+let bf='all',bq='',BID=null;
+function drawBuyers(){const L=allBuyers();
+ $('#bKpis').innerHTML=`<div class="kpi"><small>📒 Buyers</small><b>${L.length}</b></div><div class="kpi"><small>📦 Samples</small><b style="color:var(--amb)">${L.filter(b=>b.status==='sample').length}</b></div><div class="kpi"><small>🤝 Negotiating</small><b style="color:var(--blue)">${L.filter(b=>b.status==='nego').length}</b></div><div class="kpi"><small>✅ Orders</small><b style="color:var(--g)">${L.filter(b=>b.status==='order').length}</b></div>`;
+ $('#bFilter').innerHTML=[['all','All'],...BST.map(s=>[s[0],s[1]])].map(([k,l])=>`<button data-bf="${k}" aria-pressed="${k===bf}">${l}</button>`).join('');
+ const q=bq.trim().toLowerCase();const S=L.filter(b=>(bf==='all'||b.status===bf)&&(!q||[b.co,b.country,b.city,b.hs,b.hs&&nameOf(b.hs),b.person,b.notes].join(' ').toLowerCase().includes(q)));
+ $('#bAddTop').innerHTML=CL.editor?'<button class="btn" data-badd="">➕ Add buyer</button>':(CL.cfg?'<p class="note">View only. Only editors can add buyers.</p>':'');
+ drawDir();$('#bList').innerHTML=S.length?`<div class="card">${S.map(b=>buyerRow(b)).join('')}</div>`:`<div class="card"><b>No buyers ${L.length?'match':'yet'}.</b><div class="note">Open any product → <b>Buyers</b> tab to find importers, then save them here.</div></div>`}
+$('#bq').addEventListener('input',e=>{bq=e.target.value;drawBuyers()});
+$('#bFilter').onclick=e=>{const b=e.target.closest('[data-bf]');if(b){bf=b.dataset.bf;drawBuyers()}};
+$('#bStatus').innerHTML=BST.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('');
+$('#bHs').innerHTML='<option value="">(none)</option>'+dropHTML();
+function openBuyer(id,hs){BID=id;const b=id?(CL.data.buyers||{})[id]||{}:{hs:hs||''};$('#bTitle').textContent=id?'✏️ Edit buyer':'➕ Add buyer';
+ const f={bCo:'co',bCountry:'country',bCity:'city',bPerson:'person',bPhone:'phone',bEmail:'email',bWeb:'web',bAddr:'addr',bQty:'qty',bPrice:'price',bSrc:'src',bNotes:'notes'};for(const k in f)$('#'+k).value=b[f[k]]||'';
+ $('#bHs').value=b.hs||'';$('#bStatus').value=b.status||'new';$('#bErr').textContent='';$('#bDel').hidden=!id;$('#bEdit').hidden=false}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-badd]');if(a){openBuyer(null,a.dataset.badd);return}const ed=e.target.closest('[data-bedit]');if(ed)openBuyer(ed.dataset.bedit)});
+$('#bCancel').onclick=()=>$('#bEdit').hidden=true;
+$('#bSave').onclick=async()=>{const v=id=>$('#'+id).value.trim();if(!v('bCo')||!v('bCountry')){$('#bErr').textContent='Company name and country are needed.';return}
+ const id=BID||('b'+Date.now());const old=BID?(CL.data.buyers||{})[BID]||{}:{};
+ const o={co:v('bCo'),country:v('bCountry'),city:v('bCity'),hs:$('#bHs').value,person:v('bPerson'),phone:v('bPhone'),email:v('bEmail'),web:v('bWeb'),addr:v('bAddr'),qty:v('bQty'),price:v('bPrice'),status:$('#bStatus').value,src:v('bSrc'),notes:v('bNotes'),ts:old.ts||Date.now(),upd:Date.now(),by:CL.email};
+ $('#bSave').disabled=true;const ok=await cloudSave({buyers:{[id]:o}});$('#bSave').disabled=false;if(ok)$('#bEdit').hidden=true;else $('#bErr').textContent='Could not save (are you logged in as an editor?)'};
+$('#bDel').onclick=async()=>{if(!BID||!confirm('Delete this buyer for both editors?'))return;const ok=await cloudSave({buyers:{[BID]:{deleted:true}}});if(ok)$('#bEdit').hidden=true};
+$('#bCsv').onclick=()=>{const L=allBuyers();const cols=[['Company','co'],['Country','country'],['City/State','city'],['Address','addr'],['HS code','hs'],['Product',null],['Contact person','person'],['Phone','phone'],['Email','email'],['Website','web'],['Quantity','qty'],['Price/quote','price'],['Status','status'],['Source','src'],['Notes','notes']];
+ const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';const rows=[cols.map(c=>q(c[0])).join(','),...L.map(b=>cols.map(([n,k])=>q(k?(k==='status'?bst(b.status)[1].replace(/^\S+ /,''):b[k]):(b.hs?nameOf(b.hs):''))).join(','))];
+ const blob=new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='buyers.csv';document.body.appendChild(a);a.click();a.remove()};
+
+function parseCSV(s){const rows=[];let r=[],f='',q=false;s=s.replace(/^\ufeff/,'');for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c==='"'){if(s[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&s[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(v=>v.trim()))}
+$('#bImp').onchange=async e=>{const file=e.target.files[0];if(!file)return;const m=$('#bImpMsg');if(!CL.editor){m.textContent='Log in as an editor to import.';return}
+ try{const rows=parseCSV(await file.text());const hd=rows[0].map(x=>x.trim().toLowerCase());const col=n=>hd.findIndex(x=>x.startsWith(n));
+  const ix={co:col('company'),country:col('country'),city:col('city'),addr:col('address'),hs:col('hs'),person:col('contact'),phone:col('phone'),email:col('email'),web:col('website'),qty:col('quantity'),price:col('price'),status:col('status'),src:col('source'),notes:col('notes')};
+  if(ix.co<0||ix.country<0)throw new Error('The file needs Company and Country columns.');
+  const have=new Set(allBuyers().map(b=>(b.co+'|'+b.country).toLowerCase()));const out={};let n=0,skip=0;
+  rows.slice(1).forEach((r,k)=>{const g=key=>ix[key]>=0?(r[ix[key]]||'').trim():'';const co=g('co'),ct=g('country');if(!co||!ct)return;if(have.has((co+'|'+ct).toLowerCase())){skip++;return}
+   let hs=g('hs').replace(/\D/g,'');if(hs.length===5)hs='0'+hs;hs=hs.slice(0,6);if(!C.items[hs])hs='';
+   const st=g('status').toLowerCase();const sk=(BST.find(s=>s[1].toLowerCase().includes(st)&&st)||BST[0])[0];
+   out['b'+Date.now()+'_'+k]={co,country:ct,city:g('city'),addr:g('addr'),hs,person:g('person'),phone:g('phone'),email:g('email'),web:g('web'),qty:g('qty'),price:g('price'),status:sk,src:g('src'),notes:g('notes'),ts:Date.now()-k,upd:Date.now(),by:CL.email};n++});
+  if(!n){m.textContent=`Nothing new to add (${skip} already in the list).`;return}
+  const ok=await cloudSave({buyers:out});m.textContent=ok?`✅ Added ${n} buyers${skip?`, skipped ${skip} already in the list`:''}.`:'Could not save.'}catch(err){m.textContent=err.message}e.target.value=''};
+
 /* ---------- 3-year country data ---------- */
 const TC={},LIVE={};let META=null;
 function ghRaw(p){const host=location.hostname;if(!host.endsWith('github.io'))return null;const owner=host.split('.')[0],repo=location.pathname.split('/').filter(Boolean)[0]||'';return `https://raw.githubusercontent.com/${owner}/${repo}/main/${p}`}
@@ -562,7 +672,7 @@ function gate(mode){const g=$('#gate'),b=$('#gateBox');if(!mode){g.hidden=true;r
  $('#gReset').onclick=async()=>{const em=$('#gEmail').value.trim();if(!em){$('#gErr').textContent='Type your email first.';return}try{await CL.fb.auth.sendPasswordResetEmail(CL.fb.au,em);$('#gErr').style.color='var(--g)';$('#gErr').textContent='Reset link sent. Check your email.'}catch(e){$('#gErr').textContent=e.code}}}
 async function checkEditor(){try{const {fs}=CL.fb;await fs.setDoc(fs.doc(CL.fb.db,'export','shared'),{seen:{[CL.email.replace(/\./g,'_')]:new Date().toISOString()}},{merge:true});CL.editor=true;CL.err=''}
  catch(e){CL.editor=false;CL.err=e.code==='permission-denied'?'This email is not allowed to edit. Ask the owner to add it to the Firestore rules.':e.code}
- drawCloud();drawStatus();drawPlan();if(view==='detail')drawD()}
+ drawBuyers();drawCloud();drawStatus();drawPlan();if(view==='detail')drawD()}
 async function cloudSave(obj){if(!CL.editor)return false;try{const {fs}=CL.fb;await fs.setDoc(fs.doc(CL.fb.db,'export','shared'),{...obj,by:CL.email,at:new Date().toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'})},{merge:true});return true}catch(e){$('#eErr').textContent=e.code==='permission-denied'?'Not allowed to edit.':e.message;return false}}
 function drawCloud(){const box=$('#cloudBox');
  $('#cloudInfo').textContent=!CL.cfg?'Off. Paste the firebaseConfig from your Firebase project (same project as Vineyard Manager is fine).':CL.editor?`✓ Logged in as ${CL.email}. You can edit.`:CL.user?`Logged in as ${CL.email}.`:CL.ready?'Connected. Viewing shared data. Log in to edit.':'Connecting…';
@@ -584,7 +694,7 @@ function drawStatus(){const live=fxLive;$('#status').textContent=CL.editor?'☁�
  $('#setNote').textContent=`Exchange rate: ${fxLive?'live':'saved'}. Country data: ${META?'auto-updated '+META.updated+' ('+META.years.join(', ')+')':'loads when you open a product'}.${EXTRA?' Extra FY: '+EXTRA.years.join(', ')+'.':''}`}
 $('#status').onclick=()=>$('#sheet').hidden=false;$('#closeSet').onclick=()=>$('#sheet').hidden=true;$('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').hidden=true};
 {const el=$('#key'),v=store.get('key',null);if(v!=null)el.value=v;el.onchange=()=>{store.set('key',el.value);for(const k in LIVE)delete LIVE[k]}}
-function drawAll(){markEv();drawNews();drawP();drawR();drawPlan();calc();drawStatus();if(view==='detail'&&H)drawD()}
+function drawAll(){drawBuyers();markEv();drawNews();drawP();drawR();drawPlan();calc();drawStatus();if(view==='detail'&&H)drawD()}
 
 drawAll();loadFX();cloudStart();getJSON('trade/meta.json').then(m=>{META=m;drawStatus()});
 const hh=location.hash.slice(1);go(TABS.some(t=>t[0]===hh)?hh:'home');
